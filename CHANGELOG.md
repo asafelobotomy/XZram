@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.7] - 2026-11-30
+
+### Fixed
+
+- **Arch package: the helper and daemon are in `/usr/lib/xzram`**, not `/usr/libexec`, which Arch doesn't have (namcap: "ELF file outside of a valid path"). Both PKGBUILDs install `xzram-helper` and `xzramd` there and point the polkit policy, `xzramd.service` and the D-Bus service at them. The CLI and xzramd look for the helper in `/usr/lib/xzram` and then `/usr/libexec`, so Fedora, Debian and `make install` keep `/usr/libexec` (#33).
+
+### Changed
+
+- xzramd moves to zbus_polkit 7.0.0. Its polkit `Subject` now borrows from the D-Bus message header; who gets checked is unchanged (the method caller).
+
 ## [0.7.6] - 2026-11-22
 
 ### Changed
