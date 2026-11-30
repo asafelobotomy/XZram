@@ -5,7 +5,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tokio::sync::OwnedMutexGuard;
 
-const ANNOTATED_HELPER: &str = "/usr/libexec/xzram-helper";
+/// `/usr/lib/xzram` on Arch, `/usr/libexec` elsewhere; the installed polkit policy names the same.
+const ANNOTATED_HELPERS: [&str; 2] = ["/usr/lib/xzram/xzram-helper", "/usr/libexec/xzram-helper"];
 /// Hard ceiling enforced by systemd on the transient helper unit. Large swapfile
 /// creation on slow disks can take minutes, so this is deliberately generous; when it
 /// fires systemd kills the helper and `systemd-run --wait` returns only after that.
@@ -134,12 +135,13 @@ fn failure_message(action: &str, stderr: &str, stdout: &str) -> String {
 
 fn locate_helper() -> zbus::fdo::Result<String> {
     // Must match polkit `exec.path` annotation in data/io.github.xzram.policy.
-    if Path::new(ANNOTATED_HELPER).exists() {
-        return Ok(ANNOTATED_HELPER.to_string());
+    if let Some(found) = ANNOTATED_HELPERS.iter().find(|p| Path::new(p).exists()) {
+        return Ok((*found).to_string());
     }
-    Err(zbus::fdo::Error::Failed(
-        "xzram-helper not found at /usr/libexec/xzram-helper; install the xzram package".into(),
-    ))
+    Err(zbus::fdo::Error::Failed(format!(
+        "xzram-helper not found at {}; install the xzram package",
+        ANNOTATED_HELPERS.join(" or ")
+    )))
 }
 
 #[cfg(test)]

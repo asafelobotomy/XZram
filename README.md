@@ -115,7 +115,7 @@ sudo systemctl enable --now xzramd
 `make install-cli` also installs the uQ Settings page to `$(DATADIR)/uq/settings/pages/xzram/`. It does nothing unless uQ is installed.
 
 xzram installs under `/usr` only: the polkit policy, the D-Bus files and `xzramd.service` name
-`/usr/libexec`, and polkit and the system bus only read `/usr/share`, so the install targets
+`/usr/libexec` (the Arch packages use `/usr/lib/xzram` and rewrite those files to match), and polkit and the system bus only read `/usr/share`, so the install targets
 refuse another `PREFIX`, `BINDIR` or `LIBEXECDIR` (use `DESTDIR` to stage). `sudo make uninstall`
 removes what `install-files` installed and keeps `/var/lib/xzram` (snapshots).
 

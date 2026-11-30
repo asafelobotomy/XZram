@@ -1,3 +1,10 @@
+xzram (0.7.7-1) unstable; urgency=medium
+
+  * The CLI and xzramd find the helper in /usr/lib/xzram (Arch) or /usr/libexec
+  * xzramd moves to zbus_polkit 7.0.0
+
+ -- XZram contributors <xzram@example.com>  Mon, 30 Nov 2026 23:15:00 +0000
+
 xzram (0.7.6-1) unstable; urgency=medium
 
   * The window follows the uQ theme through uQ's shared uq-theme 1.1.0
