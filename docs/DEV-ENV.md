@@ -7,7 +7,7 @@ variables in the shell (or test harness) as needed.
 |----------|---------|
 | `XZRAM_DATA_DIR` | Override `/var/lib/xzram` (pending config, snapshots). Used heavily in unit tests. |
 | `XZRAM_ETC_ROOT` | Override filesystem root for `/etc` paths during snapshot/restore tests. |
-| `XZRAM_DEV_HELPER` | Absolute path to a development `xzram-helper` binary. **Debug builds of the CLI only** (`cargo build` without `--release`), and only when `XZRAM_ALLOW_DEV_HELPER=1` is also set. Release builds always pkexec `/usr/libexec/xzram-helper`. |
+| `XZRAM_DEV_HELPER` | Absolute path to a development `xzram-helper` binary. **Debug builds of the CLI only** (`cargo build` without `--release`), and only when `XZRAM_ALLOW_DEV_HELPER=1` is also set. Release builds always pkexec the installed helper (`/usr/lib/xzram/xzram-helper` on Arch, `/usr/libexec/xzram-helper` elsewhere). |
 | `XZRAM_ALLOW_DEV_HELPER` | Opt-in to allow `XZRAM_DEV_HELPER` for pkexec (debug builds only; ignored in release builds). |
 | `XZRAM_CLI` | Absolute path to a development `xzram` CLI for the Qt GUI. Only compiled in when the GUI is configured with `-DXZRAM_DEV_OVERRIDES=ON`, and only used when `XZRAM_ALLOW_DEV_CLI=1` is also set. Default GUI builds always run the CLI from `XZRAM_CLI_PATH` (CMake cache, default `/usr/bin/xzram`) and never search `$PATH`. |
 | `XZRAM_ALLOW_DEV_CLI` | Opt-in to allow `XZRAM_CLI` override in xzram-qt (`XZRAM_DEV_OVERRIDES=ON` builds only). |

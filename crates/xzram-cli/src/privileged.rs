@@ -8,8 +8,9 @@ use tracing::info;
 use crate::dbus_client::{self, ServiceUnavailable};
 use crate::helper_version::ensure_helper_supports_client;
 
-/// Polkit policy annotates only this path (`org.freedesktop.policykit.exec.path`).
-const ANNOTATED_HELPER: &str = "/usr/libexec/xzram-helper";
+/// Where a package installs the helper: `/usr/lib/xzram` on Arch, `/usr/libexec` elsewhere.
+/// The installed polkit policy annotates the same path (`org.freedesktop.policykit.exec.path`).
+const ANNOTATED_HELPERS: [&str; 2] = ["/usr/lib/xzram/xzram-helper", "/usr/libexec/xzram-helper"];
 
 /// pkexec exit code when the user dismissed the authentication dialog.
 const PKEXEC_DISMISSED: i32 = 126;
@@ -139,17 +140,18 @@ pub(crate) fn find_helper_for_pkexec() -> anyhow::Result<String> {
         }
     }
 
-    if Path::new(ANNOTATED_HELPER).exists() {
-        return Ok(ANNOTATED_HELPER.into());
+    if let Some(found) = ANNOTATED_HELPERS.iter().find(|p| Path::new(p).exists()) {
+        return Ok((*found).into());
     }
 
+    let places = ANNOTATED_HELPERS.join(" or ");
     if cfg!(debug_assertions) {
         anyhow::bail!(
-            "xzram-helper not found at {ANNOTATED_HELPER}; install the xzram package \
+            "xzram-helper not found at {places}; install the xzram package \
              (or set XZRAM_ALLOW_DEV_HELPER=1 and XZRAM_DEV_HELPER for development)"
         )
     }
-    anyhow::bail!("xzram-helper not found at {ANNOTATED_HELPER}; install the xzram package")
+    anyhow::bail!("xzram-helper not found at {places}; install the xzram package")
 }
 
 /// Development-only helper override (never consulted in release builds).
