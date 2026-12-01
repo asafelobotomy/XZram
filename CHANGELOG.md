@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.8] - 2026-12-01
+
+### Changed
+
+- **Files are written through uQ's shared kit.** The one-step file write now uses uQ's `uq-fs` kit (`crates/xzram/src/uq_fs.rs`, pinned in `uq/native.toml`), the same code the other uQ apps use. Nothing changes in how XZram looks or behaves.
+
 ## [0.7.7] - 2026-11-30
 
 ### Fixed

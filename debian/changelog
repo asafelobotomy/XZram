@@ -1,3 +1,9 @@
+xzram (0.7.8-1) unstable; urgency=medium
+
+  * Files are written through uQ's shared uq-fs kit
+
+ -- XZram contributors <xzram@example.com>  Tue, 01 Dec 2026 00:50:00 +0000
+
 xzram (0.7.7-1) unstable; urgency=medium
 
   * The CLI and xzramd find the helper in /usr/lib/xzram (Arch) or /usr/libexec

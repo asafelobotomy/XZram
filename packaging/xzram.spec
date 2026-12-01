@@ -1,5 +1,5 @@
 Name:           xzram
-Version:        0.7.7
+Version:        0.7.8
 Release:        1%{?dist}
 Summary:        Cross-distro Linux swap management
 
@@ -76,6 +76,9 @@ make install-files DESTDIR=%{buildroot}
 %systemd_postun xzramd.service
 
 %changelog
+* Tue Dec 01 2026 XZram contributors <xzram@example.com> - 0.7.8-1
+- Files are written through uQ's shared uq-fs kit
+
 * Mon Nov 30 2026 XZram contributors <xzram@example.com> - 0.7.7-1
 - The CLI and xzramd find the helper in /usr/lib/xzram (Arch) or /usr/libexec
 - xzramd moves to zbus_polkit 7.0.0

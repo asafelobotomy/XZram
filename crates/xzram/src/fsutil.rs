@@ -1,8 +1,7 @@
 //! Crash-safe file writes for root-owned configuration and state.
 
-use std::fs::{self, File, OpenOptions};
-use std::io::Write;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use crate::Result;
@@ -54,33 +53,9 @@ pub fn atomic_write(path: &Path, contents: &[u8], default_mode: u32) -> Result<(
         .map(|m| m.permissions().mode() & 0o7777)
         .unwrap_or(default_mode);
 
-    let name = path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let tmp = parent.join(format!(".{name}.xzram-tmp.{}", std::process::id()));
-    let _ = fs::remove_file(&tmp);
-
-    let result = (|| -> Result<()> {
-        let mut file = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(mode)
-            .custom_flags(libc::O_NOFOLLOW)
-            .open(&tmp)?;
-        file.write_all(contents)?;
-        file.set_permissions(fs::Permissions::from_mode(mode))?;
-        file.sync_all()?;
-        fs::rename(&tmp, path)?;
-        if let Ok(dir) = File::open(parent) {
-            let _ = dir.sync_all();
-        }
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&tmp);
-    }
-    result
+    // uQ's uq-fs: a temp file of ours (O_EXCL) with exactly `mode`, synced, renamed over
+    // `path`, then the folder synced; nothing is left behind on failure.
+    Ok(crate::uq_fs::write_atomic_mode(path, contents, mode)?)
 }
 
 #[cfg(test)]
