@@ -158,52 +158,14 @@ jobs:
           QT_QPA_PLATFORM: offscreen
 
   uq:
+    # The uQ Settings page (uq/): its Node and QML tests against uQ's page test kit (tests/uq,
+    # pinned in uq/native.toml), and uqctl's own check of the uq/ folder. The job is uQ's, called
+    # here; `uq-tag` is the uQ release whose uqctl does the check.
     name: uQ Settings page
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      # The uQ release whose `uqctl` checks the page (uq_api 3 is in every release since v0.3.0).
-      UQ_TAG: v0.3.37
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install the Qt 6 QML test tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            qt6-declarative-dev-tools \
-            qml6-module-qtquick qml6-module-qtquick-layouts qml6-module-qtquick-controls \
-            qml6-module-qttest qml6-module-qtqml-workerscript \
-            qml6-module-qtquick-window qml6-module-qtquick-templates
-
-      - name: Page logic and manifest tests (Node)
-        run: node --test tests/uq/*.test.mjs
-
-      - name: Page tests (QML)
-        run: QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -import tests/uq/stub -input tests/uq
-
-      - name: Page install check (Makefile, debian/rules, RPM spec, both PKGBUILDs)
-        run: ./scripts/check-uq-install.sh
-
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master (stable toolchain)
-        with:
-          toolchain: stable
-
-      - name: Cache uqctl
-        id: uqctl
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.uq
-          key: uqctl-${{ env.UQ_TAG }}
-
-      - name: Build uqctl
-        if: steps.uqctl.outputs.cache-hit != 'true'
-        run: cargo install --locked --git https://github.com/asafelobotomy/uq --tag "$UQ_TAG" uqctl --root "$HOME/.uq"
-
-      # `--no-programs` skips only the "program exists" check: xzram isn't installed here.
-      # Paths and everything else are still checked.
-      - name: uQ integration check
-        run: ~/.uq/bin/uqctl integrations check --no-programs uq/
+    uses: asafelobotomy/uq/.github/workflows/app-page-check.yml@ea404d527e5fe9230d8162c5e726179614997ac5 # main after uq#247
+    with:
+      uq-tag: v0.3.51
+      also: ./scripts/check-uq-install.sh
 
   arch-package:
     name: Verify PKGBUILD
