@@ -15,7 +15,7 @@
 mod probe;
 
 pub use probe::{
-    oom_kills_previous_boot, oom_kills_this_boot, parse_psi_memory, probe, MemoryPressure, OomProbe,
+    MemoryPressure, OomProbe, oom_kills_previous_boot, oom_kills_this_boot, parse_psi_memory, probe,
 };
 
 use crate::apply::commands::{run_command, run_systemctl};
@@ -110,13 +110,15 @@ mod tests {
     fn enable_writes_both_drop_ins_under_etc_root() {
         let _guard = crate::test_env_lock();
         let etc = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
 
         let messages = enable_oomd().unwrap();
         let root = std::fs::read_to_string(etc.path().join(OOMD_ROOT_DROPIN)).unwrap();
         let user = std::fs::read_to_string(etc.path().join(OOMD_USER_DROPIN)).unwrap();
         let session = std::fs::read_to_string(etc.path().join(OOMD_SESSION_DROPIN)).unwrap();
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
         assert!(root.contains("[Slice]\nManagedOOMSwap=kill"));
         assert!(user.contains("[Service]\nManagedOOMMemoryPressure=kill"));

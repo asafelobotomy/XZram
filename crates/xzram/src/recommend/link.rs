@@ -9,7 +9,7 @@ use super::link_sanitize::{
 };
 use super::link_types::{LinkedAnchor, LinkedOptimizeContext};
 use super::profile::pick_profile;
-use super::scales::{zram_size_formula, RecommendSizeScale};
+use super::scales::{RecommendSizeScale, zram_size_formula};
 use super::types::RecommendProfile;
 
 pub use super::link_types::*;
@@ -62,17 +62,16 @@ pub fn optimize_linked(
         }
         LinkedAnchor::Sysctl => {
             sanitize_sysctl(&mut pending, &mut adjustments);
-            if let Some(ref sc) = pending.sysctl {
-                if sc.swappiness.is_some_and(|s| s >= 100) {
-                    ensure_zram(&mut pending, &defaults, &mut adjustments);
-                    if let Some(ref mut z) = pending.zram {
-                        if z.swap_priority.unwrap_or(0) < 100 {
-                            z.swap_priority = Some(100);
-                            adjustments.push(
-                                "ZRAM priority set to 100 for zram-oriented swappiness.".into(),
-                            );
-                        }
-                    }
+            if let Some(ref sc) = pending.sysctl
+                && sc.swappiness.is_some_and(|s| s >= 100)
+            {
+                ensure_zram(&mut pending, &defaults, &mut adjustments);
+                if let Some(ref mut z) = pending.zram
+                    && z.swap_priority.unwrap_or(0) < 100
+                {
+                    z.swap_priority = Some(100);
+                    adjustments
+                        .push("ZRAM priority set to 100 for zram-oriented swappiness.".into());
                 }
             }
             fill_sysctl_defaults(&mut pending, &mut adjustments);

@@ -25,15 +25,7 @@ check gui/CMakeLists.txt "project\\(xzram-qt VERSION ${re_ver}([^0-9.]|\$)" "CMa
 check PKGBUILD "^pkgver=${re_ver}\$" "pkgver"
 check packaging/aur/PKGBUILD "^pkgver=${re_ver}\$" "pkgver"
 check packaging/aur/.SRCINFO "^[[:space:]]*pkgver = ${re_ver}\$" "pkgver"
-check packaging/xzram.spec "^Version:[[:space:]]*${re_ver}\$" "Version"
 check data/io.github.XZram.metainfo.xml "version=\"${re_ver}\"" "release version"
-head -1 debian/changelog | grep -Eq "^xzram \\(${re_ver}-[0-9]+\\)" \
-  || err "debian/changelog: top entry does not match VERSION=$version"
-
-# RPM %changelog top entry must be this version.
-spec_top="$(sed -n '/^%changelog/,$p' packaging/xzram.spec | grep -m1 '^\*' || true)"
-[[ "$spec_top" == *" - ${version}-"* ]] \
-  || err "packaging/xzram.spec: top %changelog entry is not ${version}: ${spec_top}"
 
 # --- AUR PKGBUILD <-> .SRCINFO consistency ---------------------------------
 aur_pkgbuild=packaging/aur/PKGBUILD

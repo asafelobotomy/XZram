@@ -3,8 +3,6 @@
 use std::fs::OpenOptions;
 use std::path::PathBuf;
 
-use fs2::FileExt;
-
 use super::pending::data_dir;
 use crate::error::Result;
 
@@ -26,7 +24,7 @@ where
         .read(true)
         .write(true)
         .open(store_lock_path())?;
-    file.lock_exclusive()?;
+    file.lock()?;
     let result = f();
     drop(file);
     result
@@ -51,9 +49,9 @@ pub fn lock_helper_run() -> Result<HelperRunLock> {
         .read(true)
         .write(true)
         .open(dir.join("helper.lock"))?;
-    if file.try_lock_exclusive().is_err() {
+    if file.try_lock().is_err() {
         eprintln!("xzram-helper: waiting for another xzram operation to finish...");
-        file.lock_exclusive()?;
+        file.lock()?;
     }
     Ok(HelperRunLock { _file: file })
 }
@@ -66,16 +64,18 @@ mod tests {
     fn helper_lock_is_exclusive_and_released_on_drop() {
         let _env = crate::test_env_lock();
         let dir = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_DATA_DIR", dir.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_DATA_DIR", dir.path()) };
         let held = lock_helper_run().unwrap();
         let other = OpenOptions::new()
             .read(true)
             .write(true)
             .open(dir.path().join("helper.lock"))
             .unwrap();
-        assert!(other.try_lock_exclusive().is_err());
+        assert!(other.try_lock().is_err());
         drop(held);
-        assert!(other.try_lock_exclusive().is_ok());
-        std::env::remove_var("XZRAM_DATA_DIR");
+        assert!(other.try_lock().is_ok());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
     }
 }

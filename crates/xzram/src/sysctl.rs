@@ -1,6 +1,6 @@
 use crate::apply::{self};
 use crate::error::{Result, XzramError};
-use crate::snapshot::paths::{etc_path, SYSCTL_FILE};
+use crate::snapshot::paths::{SYSCTL_FILE, etc_path};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -174,12 +174,13 @@ pub fn validate_sysctl_values(values: &SysctlValues) -> Result<()> {
             )));
         }
     }
-    if let (Some(fg), Some(bg)) = (values.dirty_bytes, values.dirty_background_bytes) {
-        if fg != 0 && bg >= fg {
-            return Err(XzramError::Validation(format!(
-                "vm.dirty_background_bytes ({bg}) must be below vm.dirty_bytes ({fg})"
-            )));
-        }
+    if let (Some(fg), Some(bg)) = (values.dirty_bytes, values.dirty_background_bytes)
+        && fg != 0
+        && bg >= fg
+    {
+        return Err(XzramError::Validation(format!(
+            "vm.dirty_background_bytes ({bg}) must be below vm.dirty_bytes ({fg})"
+        )));
     }
     Ok(())
 }
@@ -258,7 +259,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let etc = dir.path().join("etc");
         std::fs::create_dir_all(etc.join("sysctl.d")).unwrap();
-        std::env::set_var("XZRAM_ETC_ROOT", &etc);
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", &etc) };
         let path = etc.join("sysctl.d/99-xzram.conf");
         std::fs::write(
             &path,
@@ -279,49 +281,58 @@ mod tests {
         assert!(content.contains("vm.swappiness = 180"));
         assert!(content.contains("vm.page-cluster = 0"));
         assert!(content.contains("vm.watermark_scale_factor = 125"));
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 
     #[test]
     fn validate_sysctl_accepts_gui_ranges() {
-        assert!(validate_sysctl_values(&SysctlValues {
-            swappiness: Some(200),
-            watermark_boost_factor: Some(10000),
-            watermark_scale_factor: Some(0),
-            page_cluster: Some(8),
-            ..Default::default()
-        })
-        .is_ok());
+        assert!(
+            validate_sysctl_values(&SysctlValues {
+                swappiness: Some(200),
+                watermark_boost_factor: Some(10000),
+                watermark_scale_factor: Some(0),
+                page_cluster: Some(8),
+                ..Default::default()
+            })
+            .is_ok()
+        );
         assert!(validate_sysctl_values(&zram_tuning_defaults()).is_ok());
         assert!(validate_sysctl_values(&recommended_defaults()).is_ok());
     }
 
     #[test]
     fn validate_sysctl_rejects_out_of_range() {
-        assert!(validate_sysctl_values(&SysctlValues {
-            swappiness: Some(201),
-            watermark_boost_factor: None,
-            watermark_scale_factor: None,
-            page_cluster: None,
-            ..Default::default()
-        })
-        .is_err());
-        assert!(validate_sysctl_values(&SysctlValues {
-            swappiness: None,
-            watermark_boost_factor: Some(10001),
-            watermark_scale_factor: None,
-            page_cluster: None,
-            ..Default::default()
-        })
-        .is_err());
-        assert!(validate_sysctl_values(&SysctlValues {
-            swappiness: None,
-            watermark_boost_factor: None,
-            watermark_scale_factor: None,
-            page_cluster: Some(9),
-            ..Default::default()
-        })
-        .is_err());
+        assert!(
+            validate_sysctl_values(&SysctlValues {
+                swappiness: Some(201),
+                watermark_boost_factor: None,
+                watermark_scale_factor: None,
+                page_cluster: None,
+                ..Default::default()
+            })
+            .is_err()
+        );
+        assert!(
+            validate_sysctl_values(&SysctlValues {
+                swappiness: None,
+                watermark_boost_factor: Some(10001),
+                watermark_scale_factor: None,
+                page_cluster: None,
+                ..Default::default()
+            })
+            .is_err()
+        );
+        assert!(
+            validate_sysctl_values(&SysctlValues {
+                swappiness: None,
+                watermark_boost_factor: None,
+                watermark_scale_factor: None,
+                page_cluster: Some(9),
+                ..Default::default()
+            })
+            .is_err()
+        );
     }
 
     #[test]
@@ -351,12 +362,14 @@ mod tests {
     fn set_writes_and_rereads_byte_keys() {
         let _guard = crate::test_env_lock();
         let dir = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_ETC_ROOT", dir.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", dir.path()) };
         set(&recommended_defaults()).unwrap();
         let path = dir.path().join(SYSCTL_FILE);
         let content = std::fs::read_to_string(&path).unwrap();
         let reread = read_drop_in(&path);
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
         assert!(content.contains("vm.dirty_bytes = 268435456"));
         assert!(content.contains("vm.vfs_cache_pressure = 50"));

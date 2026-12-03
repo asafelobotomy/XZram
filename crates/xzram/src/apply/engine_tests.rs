@@ -11,11 +11,13 @@ use std::fs;
 fn apply_pending_empty_errors() {
     let _guard = test_lock();
     let dir = tempfile::tempdir().unwrap();
-    std::env::set_var("XZRAM_DATA_DIR", dir.path());
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_DATA_DIR", dir.path()) };
     write_pending(&PendingConfig::default()).unwrap();
     let err = apply_pending().unwrap_err().to_string();
     assert!(err.contains("empty"));
-    std::env::remove_var("XZRAM_DATA_DIR");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
 }
 
 #[test]
@@ -23,8 +25,10 @@ fn failed_apply_rolls_back_and_keeps_pending() {
     let _guard = test_lock();
     let data = tempfile::tempdir().unwrap();
     let etc = tempfile::tempdir().unwrap();
-    std::env::set_var("XZRAM_DATA_DIR", data.path());
-    std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
     fs::create_dir_all(etc.path().join("sysctl.d")).unwrap();
     let drop_in = etc.path().join("sysctl.d/99-xzram.conf");
     fs::write(&drop_in, "vm.swappiness = 60\n").unwrap();
@@ -55,8 +59,10 @@ fn failed_apply_rolls_back_and_keeps_pending() {
     let zram_conf_exists = etc.path().join("systemd/zram-generator.conf").exists();
     let drop_in_content = fs::read_to_string(&drop_in).unwrap();
     let pending_kept = load_pending().unwrap().is_some();
-    std::env::remove_var("XZRAM_DATA_DIR");
-    std::env::remove_var("XZRAM_ETC_ROOT");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
     assert!(err.contains("rolled back to pre-apply snapshot"), "{err}");
     assert!(err.contains("pending configuration kept"), "{err}");
@@ -70,8 +76,10 @@ fn apply_from_pending_sysctl_under_etc_root() {
     let _guard = test_lock();
     let data = tempfile::tempdir().unwrap();
     let etc = tempfile::tempdir().unwrap();
-    std::env::set_var("XZRAM_DATA_DIR", data.path());
-    std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
 
     let pending = PendingConfig {
         sysctl: Some(SysctlValues {
@@ -92,8 +100,10 @@ fn apply_from_pending_sysctl_under_etc_root() {
     assert!(content.contains("vm.swappiness = 180"));
     assert!(content.contains("vm.page-cluster = 0"));
 
-    std::env::remove_var("XZRAM_DATA_DIR");
-    std::env::remove_var("XZRAM_ETC_ROOT");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 }
 
 #[test]
@@ -101,8 +111,10 @@ fn stage_then_apply_sysctl_bundle() {
     let _guard = test_lock();
     let data = tempfile::tempdir().unwrap();
     let etc = tempfile::tempdir().unwrap();
-    std::env::set_var("XZRAM_DATA_DIR", data.path());
-    std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
 
     let pending = PendingConfig {
         sysctl: Some(SysctlValues {
@@ -118,12 +130,16 @@ fn stage_then_apply_sysctl_bundle() {
     assert!(result.success);
     assert!(load_pending().unwrap().is_none());
     let drop_in = etc.path().join("sysctl.d/99-xzram.conf");
-    assert!(fs::read_to_string(drop_in)
-        .unwrap()
-        .contains("vm.swappiness = 150"));
+    assert!(
+        fs::read_to_string(drop_in)
+            .unwrap()
+            .contains("vm.swappiness = 150")
+    );
 
-    std::env::remove_var("XZRAM_DATA_DIR");
-    std::env::remove_var("XZRAM_ETC_ROOT");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 }
 
 #[test]
@@ -131,8 +147,10 @@ fn disable_zswap_persists_drop_in_and_rollback_removes_it() {
     let _guard = test_lock();
     let data = tempfile::tempdir().unwrap();
     let etc = tempfile::tempdir().unwrap();
-    std::env::set_var("XZRAM_DATA_DIR", data.path());
-    std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
 
     let pending = PendingConfig {
         disable_zswap: true,
@@ -143,8 +161,10 @@ fn disable_zswap_persists_drop_in_and_rollback_removes_it() {
     let written = drop_in.exists();
     rollback().unwrap();
     let after_rollback = drop_in.exists();
-    std::env::remove_var("XZRAM_DATA_DIR");
-    std::env::remove_var("XZRAM_ETC_ROOT");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
     assert!(result.messages.iter().any(|m| m.contains("zswap")));
     assert!(written);
@@ -156,8 +176,10 @@ fn oomd_and_mm_drop_ins_written_and_rolled_back() {
     let _guard = test_lock();
     let data = tempfile::tempdir().unwrap();
     let etc = tempfile::tempdir().unwrap();
-    std::env::set_var("XZRAM_DATA_DIR", data.path());
-    std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
 
     let pending = PendingConfig {
         enable_oomd: true,
@@ -178,8 +200,10 @@ fn oomd_and_mm_drop_ins_written_and_rolled_back() {
     let written = drop_ins.iter().all(|p| p.exists());
     rollback().unwrap();
     let after_rollback = drop_ins.iter().any(|p| p.exists());
-    std::env::remove_var("XZRAM_DATA_DIR");
-    std::env::remove_var("XZRAM_ETC_ROOT");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
     assert!(result.messages.iter().any(|m| m.contains("systemd-oomd")));
     assert!(written);
@@ -200,8 +224,10 @@ fn apply_at_boot_writes_generator_config_only() {
     let _guard = test_lock();
     let data = tempfile::tempdir().unwrap();
     let etc = tempfile::tempdir().unwrap();
-    std::env::set_var("XZRAM_DATA_DIR", data.path());
-    std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
 
     let pending = PendingConfig {
         zram: Some(crate::apply::types::ZramConfig {
@@ -221,8 +247,10 @@ fn apply_at_boot_writes_generator_config_only() {
     };
     let result = stage_then_apply_with(&pending, opts);
     let conf = fs::read_to_string(etc.path().join("systemd/zram-generator.conf"));
-    std::env::remove_var("XZRAM_DATA_DIR");
-    std::env::remove_var("XZRAM_ETC_ROOT");
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+    // FIXME: Audit that the environment access only happens in single-threaded code.
+    unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
     let result = result.unwrap();
     assert!(

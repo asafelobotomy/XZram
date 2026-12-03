@@ -218,8 +218,10 @@ mod tests {
     fn test_env() -> TestEnv {
         let data = tempfile::tempdir().unwrap();
         let etc = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_DATA_DIR", data.path());
-        std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
         TestEnv {
             _data: data,
             _etc: etc,
@@ -227,18 +229,22 @@ mod tests {
     }
 
     fn cleanup_test_env() {
-        std::env::remove_var("XZRAM_DATA_DIR");
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 
     #[test]
     fn list_snapshots_empty_without_creating_store() {
         let _guard = test_lock();
         let data = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_DATA_DIR", data.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
         assert!(list_snapshots().unwrap().is_empty());
         assert!(!snapshots_root().exists());
-        std::env::remove_var("XZRAM_DATA_DIR");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
     }
 
     #[test]
@@ -336,12 +342,14 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let _guard = test_lock();
         let data = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_DATA_DIR", data.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
         write_index_unlocked(&[]).unwrap();
         fs::set_permissions(snapshots_root(), fs::Permissions::from_mode(0o000)).unwrap();
         let result = load_index();
         fs::set_permissions(snapshots_root(), fs::Permissions::from_mode(0o711)).unwrap();
-        std::env::remove_var("XZRAM_DATA_DIR");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
         // Root bypasses DAC, so only assert when running unprivileged.
         if unsafe { libc::geteuid() } != 0 {
             match result {

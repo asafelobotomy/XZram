@@ -17,7 +17,7 @@ use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use xzram::apply::MEMORY_REFUSAL;
 use xzram::status::{self, format_bytes};
 

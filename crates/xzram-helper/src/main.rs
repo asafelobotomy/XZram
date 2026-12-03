@@ -8,8 +8,8 @@ use clap::Parser;
 use serde::Deserialize;
 use tracing::info;
 use xzram::apply::{
-    self, apply, apply_pending, apply_pending_with, clear_pending, stage, stage_then_apply,
-    stage_then_apply_with, stage_with_optional_prepare, ApplyOptions, ApplyRequest, PendingConfig,
+    self, ApplyOptions, ApplyRequest, PendingConfig, apply, apply_pending, apply_pending_with,
+    clear_pending, stage, stage_then_apply, stage_then_apply_with, stage_with_optional_prepare,
 };
 use xzram::migrate::migrate_from_zram_tools;
 use xzram::snapshot::{self, SnapshotTrigger};

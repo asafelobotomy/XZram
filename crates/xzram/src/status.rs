@@ -167,12 +167,12 @@ fn read_mm_stat(path: &std::path::Path) -> Result<(u64, u64, u64, u64)> {
 /// Prefer the bracketed active algorithm from `/sys/block/zramN/comp_algorithm`.
 pub fn parse_active_comp_algorithm(raw: &str) -> String {
     let trimmed = raw.trim();
-    if let Some(start) = trimmed.find('[') {
-        if let Some(end_rel) = trimmed[start + 1..].find(']') {
-            let active = trimmed[start + 1..start + 1 + end_rel].trim();
-            if !active.is_empty() {
-                return active.to_string();
-            }
+    if let Some(start) = trimmed.find('[')
+        && let Some(end_rel) = trimmed[start + 1..].find(']')
+    {
+        let active = trimmed[start + 1..start + 1 + end_rel].trim();
+        if !active.is_empty() {
+            return active.to_string();
         }
     }
     trimmed

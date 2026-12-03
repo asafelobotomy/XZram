@@ -11,8 +11,8 @@ use super::overflow::{
 };
 use super::scales::RecommendSizeScale;
 use super::types::{
-    OverflowDecision, RecommendationItem, OVERFLOW_FREE_SPACE_MARGIN_MB,
-    OVERFLOW_SWAPFILE_HIGH_MAX_MB, OVERFLOW_SWAPFILE_MAX_MB, OVERFLOW_SWAPFILE_PATH,
+    OVERFLOW_FREE_SPACE_MARGIN_MB, OVERFLOW_SWAPFILE_HIGH_MAX_MB, OVERFLOW_SWAPFILE_MAX_MB,
+    OVERFLOW_SWAPFILE_PATH, OverflowDecision, RecommendationItem,
 };
 
 pub(super) fn stage_overflow(

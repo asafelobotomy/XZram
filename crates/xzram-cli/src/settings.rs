@@ -4,11 +4,11 @@
 //! Zram settings go back to XZram as the whole current configuration with one field
 //! changed, so a change never resets the fields it was not given (`xzram zram set` does).
 
-use anyhow::{bail, Context};
-use serde_json::{json, Value};
+use anyhow::{Context, bail};
+use serde_json::{Value, json};
 use xzram::apply::ZramConfig;
-use xzram::config::{default_zram_config, DEFAULT_ZRAM_SIZE};
-use xzram::sysctl::{validate_sysctl_values, SysctlValues};
+use xzram::config::{DEFAULT_ZRAM_SIZE, default_zram_config};
+use xzram::sysctl::{SysctlValues, validate_sysctl_values};
 use xzram::validation::validate_zram_config;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,14 +89,26 @@ impl Key {
 
     fn help(self) -> &'static str {
         match self {
-            Self::ZramSize => "How much compressed memory there is, as a share of installed memory.",
+            Self::ZramSize => {
+                "How much compressed memory there is, as a share of installed memory."
+            }
             Self::ZramAlgorithm => "How memory is compressed. zstd squeezes most; lz4 is fastest.",
             Self::ZramPriority => "Which swap is used first. Higher is used first.",
-            Self::Swappiness => "Higher values move memory to swap sooner. The usual choice is 60, or higher with compressed memory.",
-            Self::PageCluster => "How many pages are read back from swap at once, as a power of two. 0 suits compressed memory.",
-            Self::VfsCachePressure => "How eagerly the file-name caches are given back. 100 is the kernel's default.",
-            Self::WatermarkScaleFactor => "How much memory the kernel keeps free, in tenths of a percent.",
-            Self::WatermarkBoostFactor => "How hard the kernel reclaims after fragmentation. 0 turns it off.",
+            Self::Swappiness => {
+                "Higher values move memory to swap sooner. The usual choice is 60, or higher with compressed memory."
+            }
+            Self::PageCluster => {
+                "How many pages are read back from swap at once, as a power of two. 0 suits compressed memory."
+            }
+            Self::VfsCachePressure => {
+                "How eagerly the file-name caches are given back. 100 is the kernel's default."
+            }
+            Self::WatermarkScaleFactor => {
+                "How much memory the kernel keeps free, in tenths of a percent."
+            }
+            Self::WatermarkBoostFactor => {
+                "How hard the kernel reclaims after fragmentation. 0 turns it off."
+            }
         }
     }
 

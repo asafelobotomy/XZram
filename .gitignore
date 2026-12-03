@@ -8,9 +8,6 @@
 srcpkg/
 pkg/
 .debhelper/
-debian/files
-debian/*.debhelper
-debian/*.substvars
 rpmbuild/
 
 # makepkg with the root PKGBUILD (git clone + build dirs)

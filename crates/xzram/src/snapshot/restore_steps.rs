@@ -6,12 +6,12 @@ use std::fs;
 use std::path::Path;
 
 use super::fstab::swapfile_entries;
-use super::paths::{etc_path, FSTAB, ZRAM_CONF};
+use super::paths::{FSTAB, ZRAM_CONF, etc_path};
 use super::types::SnapshotMeta;
 use crate::apply::commands::{
     deactivate_swap_path, deactivate_zram_device, restart_zram_setup_unit, run_command,
 };
-use crate::apply::guard::{margin_bytes, MemoryCheck};
+use crate::apply::guard::{MemoryCheck, margin_bytes};
 use crate::error::{Result, XzramError};
 use crate::status::StatusReport;
 use crate::swapfile_btrfs;
@@ -161,10 +161,10 @@ pub(super) fn reactivate_swap_after_failure() -> Vec<String> {
     } else {
         crate::detect::find_zram_generator_config().map(Into::into)
     };
-    if let Some(conf) = zram_conf {
-        if let Err(e) = restart_zram_units_from_config(&conf) {
-            notes.push(format!("could not restart zram: {e}"));
-        }
+    if let Some(conf) = zram_conf
+        && let Err(e) = restart_zram_units_from_config(&conf)
+    {
+        notes.push(format!("could not restart zram: {e}"));
     }
     if let Err(e) = swapon_from_fstab(&mut notes) {
         notes.push(format!("could not re-enable swapfiles: {e}"));

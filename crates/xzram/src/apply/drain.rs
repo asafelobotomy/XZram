@@ -10,9 +10,9 @@
 use serde::{Deserialize, Serialize};
 
 use super::commands::run_command;
-use super::guard::{margin_bytes, MemoryCheck};
+use super::guard::{MemoryCheck, margin_bytes};
 use crate::error::{Result, XzramError};
-use crate::status::{format_bytes, StatusReport};
+use crate::status::{StatusReport, format_bytes};
 use crate::validation::fstab::decode_fstab_escapes;
 
 /// Compression ratio assumed when zram reports none yet.

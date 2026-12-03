@@ -168,9 +168,11 @@ mod tests {
     #[test]
     fn exact_spec_match_ignores_comments_and_prefixes() {
         let fstab = "# /swapfile none swap sw 0 0\n/var/swapfile none swap sw,pri=5 0 0\n";
-        assert!(!parse_swap_entries(fstab)
-            .iter()
-            .any(|e| e.spec == "/swapfile"));
+        assert!(
+            !parse_swap_entries(fstab)
+                .iter()
+                .any(|e| e.spec == "/swapfile")
+        );
         assert!(line_is_swap_entry_for(
             "/swap/my\\040file none swap sw 0 0",
             "/swap/my file"

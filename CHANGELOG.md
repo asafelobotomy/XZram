@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.9] - 2026-12-03
+
+### Changed
+- File locks use the standard library (`File::lock`) and free space comes from `statvfs`: the unmaintained fs2 crate is gone
+- Rust edition 2024
+- Release builds use thin LTO, one codegen unit and are stripped (the profile shared by uQ's apps)
+
+### Removed
+- Debian and RPM packaging (`debian/`, `packaging/xzram.spec`) and their CI jobs, and the Fedora, Ubuntu and Debian smoke tests: XZram is installed from the AUR only
+
 ## [0.7.8] - 2026-12-01
 
 ### Changed

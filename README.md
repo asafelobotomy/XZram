@@ -23,20 +23,12 @@ Linux distributions. It includes a Qt6 GUI and system D-Bus daemon (`xzramd`).
 
 ## Supported distros
 
-| Family | Detection / runtime | Packaging in this repo |
-|--------|---------------------|------------------------|
-| Fedora / RHEL / CentOS Stream | Full | [`packaging/xzram.spec`](packaging/xzram.spec) |
-| Debian / Ubuntu / derivatives | Full | [`debian/`](debian/) |
-| Arch / CachyOS / Manjaro | Full | [`packaging/aur/`](packaging/aur/) (AUR) · [`PKGBUILD`](PKGBUILD) (local) |
-| openSUSE | Full | Packaging TBD (detection supported) |
-| Gentoo | Partial | — |
-| NixOS / Alpine / non-systemd | Out of scope v1 | — |
-
-Published distro packages are not assumed until an AUR/release is cut; use From source or the
-in-tree packaging files (`packaging/aur/`, `debian/`, `packaging/xzram.spec`) when building locally.
+XZram is packaged for Arch and its derivatives only: the AUR ([`packaging/aur/`](packaging/aur/)),
+or [`PKGBUILD`](PKGBUILD) for a local build. The runtime still detects Fedora, Debian/Ubuntu and
+openSUSE (package names in its advice), but nothing here builds packages for them.
 
 The release version is recorded in [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md).
-Keep packaging (`PKGBUILD`, `packaging/xzram.spec`, `debian/changelog`, AppStream) and
+Keep packaging (both PKGBUILDs, AppStream) and
 `gui/CMakeLists.txt` in sync — `make version-check` verifies this.
 
 ## Prerequisites
@@ -44,8 +36,6 @@ Keep packaging (`PKGBUILD`, `packaging/xzram.spec`, `debian/changelog`, AppStrea
 - **CLI / daemon:** Rust ≥ 1.89, Cargo, Linux with systemd
 - **Full install / GUI:** cmake, Qt6 Widgets
   - Arch: `qt6-base`, `cmake`
-  - Debian/Ubuntu: `qt6-base-dev`, `cmake`, `pkg-config`
-  - Fedora: `qt6-qtbase-devel`, `cmake`
 
 ## Quick start
 
@@ -148,20 +138,6 @@ yay -S xzram-gui      # Qt6 GUI (depends on xzram)
 The `xzram` package lists `uq` as an optional dependency for its Memory and swap page in uQ Settings; the page is installed with the package either way.
 
 Release CI (`.github/workflows/aur-release.yml`) builds the AUR packages in an Arch container and, on a published GitHub Release (`v*`), uploads `.pkg.tar.zst` plus pinned `PKGBUILD` / `.SRCINFO` to that release. First-time AUR publish is still a manual `git push` to `ssh://aur@aur.archlinux.org/xzram.git` using those files (see [`packaging/aur/README.md`](packaging/aur/README.md)).
-
-### Debian
-
-```bash
-dpkg-buildpackage -us -uc -b
-sudo dpkg -i ../xzram_*.deb ../xzram-gui_*.deb   # GUI optional
-# xzramd is D-Bus-activated; enable optional:
-# sudo systemctl enable --now xzramd
-```
-
-### Fedora
-
-Build from [`packaging/xzram.spec`](packaging/xzram.spec) with `rpmbuild` (or your
-usual RPM workflow). Packages: `xzram` (CLI/daemon) and `xzram-gui` (Qt).
 
 ## CLI reference
 

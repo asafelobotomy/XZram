@@ -5,7 +5,7 @@
 //! instead (see `plan`), `--ndjson` streams progress, `--json` prints one result document.
 //! A failure with `--json` or `--ndjson` still prints a document, and exits 1.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use xzram::apply::{ApplyOptions, ZramConfig};
 use xzram::backend::available_zram_backend;
 use xzram::status;

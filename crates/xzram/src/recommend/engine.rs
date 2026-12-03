@@ -48,7 +48,7 @@ pub fn stage_recommended_with_scales(scales: RecommendScales) -> Result<Recommen
 
 #[cfg(test)]
 mod tests {
-    use super::super::engine_build::{recommend_from_context_scaled, OverflowInputs};
+    use super::super::engine_build::{OverflowInputs, recommend_from_context_scaled};
     use super::super::scales::{RecommendScales, RecommendSizeScale};
     use crate::apply::ZramConfig;
     use crate::detect::{DetectionReport, DistroFamily, DistroInfo, PackageManager, ZramBackend};
@@ -105,10 +105,12 @@ mod tests {
         assert!(report.pending.zram.is_none());
         assert!(report.pending.sysctl.is_none());
         assert!(report.pending.swapfile.is_none());
-        assert!(report
-            .items
-            .iter()
-            .any(|i| i.summary.to_lowercase().contains("immutable")));
+        assert!(
+            report
+                .items
+                .iter()
+                .any(|i| i.summary.to_lowercase().contains("immutable"))
+        );
     }
 
     #[test]
@@ -124,10 +126,12 @@ mod tests {
         assert!(report.pending.zram.is_none());
         assert!(report.pending.sysctl.is_none());
         assert!(report.pending.swapfile.is_none());
-        assert!(report
-            .items
-            .iter()
-            .any(|i| i.summary.to_lowercase().contains("read-only")));
+        assert!(
+            report
+                .items
+                .iter()
+                .any(|i| i.summary.to_lowercase().contains("read-only"))
+        );
     }
 
     #[test]
@@ -243,10 +247,12 @@ mod tests {
         );
         assert!(item.detail.contains("100% full"), "{}", item.detail);
         assert!(item.detail.contains("--at-boot"), "{}", item.detail);
-        assert!(report
-            .items
-            .iter()
-            .all(|i| !i.summary.contains("already matches recommended")));
+        assert!(
+            report
+                .items
+                .iter()
+                .all(|i| !i.summary.contains("already matches recommended"))
+        );
     }
 
     #[test]

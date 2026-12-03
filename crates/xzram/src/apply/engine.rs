@@ -3,7 +3,7 @@ use tracing::{error, info, warn};
 use super::guard::{self, ApplyOptions};
 use super::pending::{clear_pending, load_pending, pending_is_empty};
 use super::types::{ApplyRequest, ApplyResult, PendingConfig};
-use crate::backend::{available_swapfile_backend, available_zram_backend, SwapfileBackendTrait};
+use crate::backend::{SwapfileBackendTrait, available_swapfile_backend, available_zram_backend};
 use crate::error::{Result, XzramError};
 use crate::migrate;
 use crate::snapshot::{self, SnapshotTrigger};

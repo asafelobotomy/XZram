@@ -7,8 +7,8 @@
 use std::path::Path;
 
 use serde::Deserialize;
-use xzram::apply::{self, guard, ApplyOptions, SwapfileConfig, ZramConfig};
-use xzram::backend::{available_swapfile_backend, ensure_zram_backend, SwapfileBackendTrait};
+use xzram::apply::{self, ApplyOptions, SwapfileConfig, ZramConfig, guard};
+use xzram::backend::{SwapfileBackendTrait, available_swapfile_backend, ensure_zram_backend};
 use xzram::snapshot::{self, SnapshotTrigger};
 use xzram::sysctl::{self, SysctlValues};
 use xzram::validation;

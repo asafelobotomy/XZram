@@ -1,4 +1,4 @@
-use xzram::apply::{pending_is_empty, ApplyOptions};
+use xzram::apply::{ApplyOptions, pending_is_empty};
 
 use crate::privileged::{run_privileged, run_privileged_pkexec};
 use crate::store_read::load_pending_readable;

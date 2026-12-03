@@ -5,8 +5,8 @@ use crate::sysctl;
 use crate::validation::{self, validate_zram_config};
 
 use super::link_types::{LinkedAnchor, LinkedOptimizeContext};
-use super::scales::{overflow_size_mb_for_scale, RecommendSizeScale};
-use super::types::{OVERFLOW_SWAPFILE_PATH, OVERFLOW_SWAP_PRIORITY};
+use super::scales::{RecommendSizeScale, overflow_size_mb_for_scale};
+use super::types::{OVERFLOW_SWAP_PRIORITY, OVERFLOW_SWAPFILE_PATH};
 
 pub(super) fn ensure_zram(
     pending: &mut PendingConfig,
@@ -112,20 +112,19 @@ pub(super) fn apply_zram_dependents(
             maybe_stage_overflow(pending, ctx, adjustments);
         }
         LinkedAnchor::ZramAlgo => {
-            if let Some(ref mut z) = pending.zram {
-                if (ctx.has_disk_swap || pending.swapfile.is_some())
-                    && z.swap_priority.unwrap_or(0) < 100
-                {
-                    z.swap_priority = Some(100);
-                    adjustments.push("ZRAM priority set to 100 above disk swap.".into());
-                }
+            if let Some(ref mut z) = pending.zram
+                && (ctx.has_disk_swap || pending.swapfile.is_some())
+                && z.swap_priority.unwrap_or(0) < 100
+            {
+                z.swap_priority = Some(100);
+                adjustments.push("ZRAM priority set to 100 above disk swap.".into());
             }
             fill_sysctl_defaults(pending, adjustments);
-            if let Some(ref mut sc) = pending.sysctl {
-                if sc.page_cluster != Some(0) {
-                    sc.page_cluster = Some(0);
-                    adjustments.push("page-cluster set to 0 for zram.".into());
-                }
+            if let Some(ref mut sc) = pending.sysctl
+                && sc.page_cluster != Some(0)
+            {
+                sc.page_cluster = Some(0);
+                adjustments.push("page-cluster set to 0 for zram.".into());
             }
         }
         LinkedAnchor::ZramPriority => {
@@ -281,11 +280,11 @@ pub(super) fn sanitize_swapfile_resize(
 }
 
 pub(super) fn sanitize_remove_path(pending: &mut PendingConfig, adjustments: &mut Vec<String>) {
-    if let Some(ref path) = pending.remove_swapfile {
-        if validation::validate_swapfile_path(path).is_err() {
-            pending.remove_swapfile = None;
-            adjustments.push("Invalid remove path cleared.".into());
-        }
+    if let Some(ref path) = pending.remove_swapfile
+        && validation::validate_swapfile_path(path).is_err()
+    {
+        pending.remove_swapfile = None;
+        adjustments.push("Invalid remove path cleared.".into());
     }
 }
 
@@ -299,14 +298,15 @@ pub(super) fn align_swap_priority_with_zram(
         .as_ref()
         .and_then(|z| z.swap_priority)
         .unwrap_or(if ctx.has_active_zram { 100 } else { 0 });
-    if let Some(ref mut sf) = pending.swapfile {
-        if sf.priority >= zram_pri && zram_pri > 0 {
-            sf.priority = OVERFLOW_SWAP_PRIORITY.min(zram_pri.saturating_sub(1).max(-1));
-            adjustments.push(format!(
-                "Overflow swap priority set to {} below ZRAM.",
-                sf.priority
-            ));
-        }
+    if let Some(ref mut sf) = pending.swapfile
+        && sf.priority >= zram_pri
+        && zram_pri > 0
+    {
+        sf.priority = OVERFLOW_SWAP_PRIORITY.min(zram_pri.saturating_sub(1).max(-1));
+        adjustments.push(format!(
+            "Overflow swap priority set to {} below ZRAM.",
+            sf.priority
+        ));
     }
     if let Some(ref mut z) = pending.zram {
         if let Some(ref sf) = pending.swapfile {

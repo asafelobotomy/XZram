@@ -5,7 +5,7 @@ use tracing::{info, warn};
 
 use super::fstab::{extra_swapfiles, merge_swap_entries};
 use super::index::{get_snapshot, latest_pre_apply_id};
-use super::paths::{etc_path, snapshots_root, FSTAB, SYSCTL_FILE, ZRAMSWAP_FILE, ZRAM_CONF};
+use super::paths::{FSTAB, SYSCTL_FILE, ZRAM_CONF, ZRAMSWAP_FILE, etc_path, snapshots_root};
 use super::restore_steps as steps;
 use super::types::SnapshotMeta;
 use crate::apply::commands::{run_command, run_systemctl};
@@ -250,8 +250,10 @@ mod tests {
     fn test_env() -> TestEnv {
         let data = tempfile::tempdir().unwrap();
         let etc = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_DATA_DIR", data.path());
-        std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
         TestEnv {
             _data: data,
             _etc: etc,
@@ -259,8 +261,10 @@ mod tests {
     }
 
     fn cleanup_test_env() {
-        std::env::remove_var("XZRAM_DATA_DIR");
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 
     #[test]

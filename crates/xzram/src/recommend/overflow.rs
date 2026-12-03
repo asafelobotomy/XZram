@@ -7,7 +7,7 @@ use crate::status::StatusReport;
 use crate::swap_partition;
 
 use super::types::{
-    OverflowDecision, OVERFLOW_FREE_SPACE_MARGIN_MB, OVERFLOW_SWAPFILE_PATH, OVERFLOW_SWAP_PRIORITY,
+    OVERFLOW_FREE_SPACE_MARGIN_MB, OVERFLOW_SWAP_PRIORITY, OVERFLOW_SWAPFILE_PATH, OverflowDecision,
 };
 
 /// Cap overflow at [`OVERFLOW_SWAPFILE_MAX_MB`] (recommended / default scale).

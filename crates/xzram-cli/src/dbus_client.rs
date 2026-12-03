@@ -123,10 +123,10 @@ fn print_messages(reply: &Message) -> anyhow::Result<()> {
 
 fn print_json_field(reply: &Message) -> anyhow::Result<()> {
     let map: std::collections::HashMap<String, zbus::OwnedVariant> = reply.body().deserialize()?;
-    if let Some(json) = map.get("json") {
-        if let Ok(zbus::Variant::Str(json_str)) = json.downcast_ref() {
-            println!("{json_str}");
-        }
+    if let Some(json) = map.get("json")
+        && let Ok(zbus::Variant::Str(json_str)) = json.downcast_ref()
+    {
+        println!("{json_str}");
     }
     Ok(())
 }

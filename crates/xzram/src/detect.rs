@@ -312,17 +312,17 @@ fn detect_immutable_os(distro: &DistroInfo) -> bool {
     }
     if let Ok(content) = std::fs::read_to_string("/etc/os-release") {
         for line in content.lines() {
-            if let Some((key, value)) = line.split_once('=') {
-                if key == "VARIANT_ID" || key == "VARIANT" || key == "ID" {
-                    let value = value.trim_matches('"').to_lowercase();
-                    if value.contains("silverblue")
-                        || value.contains("kinoite")
-                        || value.contains("coreos")
-                        || value.contains("ostree")
-                        || value.contains("steamos")
-                    {
-                        return true;
-                    }
+            if let Some((key, value)) = line.split_once('=')
+                && (key == "VARIANT_ID" || key == "VARIANT" || key == "ID")
+            {
+                let value = value.trim_matches('"').to_lowercase();
+                if value.contains("silverblue")
+                    || value.contains("kinoite")
+                    || value.contains("coreos")
+                    || value.contains("ostree")
+                    || value.contains("steamos")
+                {
+                    return true;
                 }
             }
         }

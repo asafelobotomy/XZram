@@ -20,7 +20,7 @@ fn free_bytes(path: &str) -> Option<u64> {
     let mut dir = std::path::Path::new(path).parent();
     while let Some(d) = dir {
         if d.exists() {
-            return fs2::available_space(d).ok();
+            return xzram::fsutil::available_space(d).ok();
         }
         dir = d.parent();
     }

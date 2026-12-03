@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 mod memory;
 mod rules;
 
-use crate::detect::{detect, ZramBackend};
+use crate::detect::{ZramBackend, detect};
 use crate::error::Result;
 use crate::status::status;
 use rules::*;
