@@ -4,7 +4,7 @@ use crate::apply::ZramConfig;
 use crate::saturation::{self, propose_size};
 use crate::status::StatusReport;
 
-use super::scales::{zram_size_formula, RecommendSizeScale};
+use super::scales::{RecommendSizeScale, zram_size_formula};
 use super::size_expr::eval_zram_size_mb;
 use super::types::RecommendProfile;
 
@@ -54,11 +54,12 @@ pub(super) fn grow_for_saturation(
         .and_then(|f| eval_zram_size_mb(f, ram_mb))
         .unwrap_or(0);
 
-    if let Some(p) = propose_size(&sat, ram_mb, &next_tier, eval_zram_size_mb) {
-        if p.approx_mib > recommended_mb && worth_growing(p.approx_mib, current_mb) {
-            recommended.zram_size = Some(p.formula);
-            return SaturationOutcome::Grow(p.reason);
-        }
+    if let Some(p) = propose_size(&sat, ram_mb, &next_tier, eval_zram_size_mb)
+        && p.approx_mib > recommended_mb
+        && worth_growing(p.approx_mib, current_mb)
+    {
+        recommended.zram_size = Some(p.formula);
+        return SaturationOutcome::Grow(p.reason);
     }
     if worth_growing(recommended_mb, current_mb) {
         let formula = recommended.zram_size.clone().unwrap_or_default();

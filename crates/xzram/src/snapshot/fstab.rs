@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::time::{Duration, UNIX_EPOCH};
 
-use super::paths::{etc_path, FSTAB};
+use super::paths::{FSTAB, etc_path};
 use super::types::SnapshotMeta;
 use crate::error::Result;
 use crate::validation::fstab::{decode_fstab_escapes, parse_swap_entries, parse_swap_line};

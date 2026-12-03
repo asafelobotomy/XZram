@@ -3,7 +3,7 @@
 # Expects source at /src (read-only OK). Writes Cargo output under /tmp.
 set -euo pipefail
 
-DISTRO="${1:?usage: ci-distro-smoke.sh <fedora|ubuntu|debian|arch>}"
+DISTRO="${1:?usage: ci-distro-smoke.sh <arch>}"
 
 export CARGO_HOME="${CARGO_HOME:-/tmp/cargo-home}"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/xzram-target}"

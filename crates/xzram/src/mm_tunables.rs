@@ -207,23 +207,28 @@ mod tests {
             thp_defrag: Some(RECOMMENDED_THP_DEFRAG.into()),
         };
         assert!(validate(&ok).is_ok());
-        assert!(validate(&MmTunables {
-            mglru_min_ttl_ms: Some(60_000),
-            ..Default::default()
-        })
-        .is_err());
-        assert!(validate(&MmTunables {
-            thp_defrag: Some("sometimes".into()),
-            ..Default::default()
-        })
-        .is_err());
+        assert!(
+            validate(&MmTunables {
+                mglru_min_ttl_ms: Some(60_000),
+                ..Default::default()
+            })
+            .is_err()
+        );
+        assert!(
+            validate(&MmTunables {
+                thp_defrag: Some("sometimes".into()),
+                ..Default::default()
+            })
+            .is_err()
+        );
     }
 
     #[test]
     fn apply_merges_drop_in_under_etc_root() {
         let _guard = crate::test_env_lock();
         let etc = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
 
         apply(&MmTunables {
             mglru_min_ttl_ms: Some(1000),
@@ -237,7 +242,8 @@ mod tests {
         .unwrap();
         let content = std::fs::read_to_string(etc.path().join(MM_TMPFILES)).unwrap();
         let reread = read_drop_in();
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
         assert!(content.contains("w- /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000"));
         assert!(

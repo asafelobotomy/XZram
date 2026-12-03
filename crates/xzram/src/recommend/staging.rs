@@ -37,15 +37,14 @@ pub(super) fn zram_for_staging(
     ram_mb: u64,
 ) -> ZramConfig {
     let mut staged = recommended.clone();
-    if let Some(current) = current {
-        if let (Some(cur_size), Some(rec_size)) = (
+    if let Some(current) = current
+        && let (Some(cur_size), Some(rec_size)) = (
             current.zram_size.as_deref(),
             recommended.zram_size.as_deref(),
-        ) {
-            if !zram_size_needs_update(Some(cur_size), rec_size, ram_mb) {
-                staged.zram_size = current.zram_size.clone();
-            }
-        }
+        )
+        && !zram_size_needs_update(Some(cur_size), rec_size, ram_mb)
+    {
+        staged.zram_size = current.zram_size.clone();
     }
     staged
 }

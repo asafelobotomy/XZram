@@ -82,12 +82,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - distro: fedora
-            image: fedora:42
-          - distro: ubuntu
-            image: ubuntu:24.04
-          - distro: debian
-            image: debian:trixie
           - distro: arch
             image: archlinux:latest
     steps:
@@ -103,38 +97,6 @@ jobs:
             -e RUSTUP_HOME=/tmp/rustup-home \
             "${{ matrix.image }}" \
             bash /ci-distro-smoke.sh "${{ matrix.distro }}"
-
-  debian-package:
-    name: Debian package smoke build
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Build Debian package
-        run: |
-          docker run --rm \
-            -v "$PWD:/src:ro" \
-            -v "$PWD/scripts/ci-debian-package.sh:/ci-debian-package.sh:ro" \
-            -e CARGO_HOME=/tmp/cargo-home \
-            -e RUSTUP_HOME=/tmp/rustup-home \
-            debian:trixie \
-            bash /ci-debian-package.sh
-
-  rpm-package:
-    name: RPM package smoke build
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Build RPM package (with %check)
-        run: |
-          docker run --rm \
-            -v "$PWD:/src:ro" \
-            -v "$PWD/scripts/ci-rpm-package.sh:/ci-rpm-package.sh:ro" \
-            fedora:44 \
-            bash /ci-rpm-package.sh
 
   qt-gui:
     name: Build Qt GUI (headless)

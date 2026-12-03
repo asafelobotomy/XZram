@@ -260,7 +260,8 @@ mod tests {
     fn removable_requires_known_swap() {
         let _guard = crate::test_env_lock();
         let etc = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
         fs::write(
             etc.path().join("fstab"),
             "/swap/swapfile none swap sw,pri=10 0 0\n",
@@ -285,6 +286,7 @@ mod tests {
         // Exact /swapfile stays allowlisted for create even when not removable yet.
         assert!(ensure_swapfile_under_allowlist("/swapfile").is_ok());
 
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 }

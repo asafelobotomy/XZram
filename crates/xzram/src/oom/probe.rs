@@ -245,11 +245,13 @@ mod tests {
             ..Default::default()
         };
         assert!(at_risk.session_at_risk());
-        assert!(!OomProbe {
-            session_guarded: true,
-            ..at_risk
-        }
-        .session_at_risk());
+        assert!(
+            !OomProbe {
+                session_guarded: true,
+                ..at_risk
+            }
+            .session_at_risk()
+        );
     }
 
     #[test]

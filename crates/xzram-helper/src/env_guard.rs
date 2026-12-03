@@ -28,7 +28,8 @@ pub fn scrub_dev_overrides() {
         .collect();
     for key in keys {
         eprintln!("xzram-helper: ignoring {key} (development override) when running as root");
-        std::env::remove_var(&key);
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var(&key) };
     }
 }
 

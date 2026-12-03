@@ -2,7 +2,7 @@
 //! `/var/lib/xzram` is not readable (root-only modes). D-Bus methods are
 //! gated by `io.github.xzram.store.read`.
 
-use xzram::apply::{load_pending, PendingConfig};
+use xzram::apply::{PendingConfig, load_pending};
 use xzram::error::XzramError;
 use xzram::snapshot::{self, SnapshotMeta};
 

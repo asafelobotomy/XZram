@@ -131,7 +131,7 @@ clean:
 	rm -rf build-gui
 
 # Ensure VERSION matches Cargo workspace, CMake project, and packaging metadata
-# (PKGBUILDs, AUR .SRCINFO, RPM spec + %changelog, debian/changelog, metainfo),
+# (PKGBUILDs, AUR .SRCINFO, metainfo),
 # and that the AUR PKGBUILD and .SRCINFO agree on pkgver/sha256sums.
 version-check:
 	@./scripts/version-check.sh

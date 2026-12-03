@@ -4,9 +4,9 @@ use xzram::apply::load_pending;
 use xzram::snapshot;
 use zbus::message::Header;
 
+use super::Manager;
 use super::auth::authorize;
 use super::util::json_map;
-use super::Manager;
 
 type JsonReply = std::collections::HashMap<String, zbus::OwnedVariant>;
 

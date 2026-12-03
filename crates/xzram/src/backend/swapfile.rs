@@ -162,7 +162,8 @@ mod tests {
     fn fstab_entries_upsert_and_remove_atomically() {
         let _guard = crate::test_env_lock();
         let etc = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
         let fstab = etc.path().join("fstab");
         fs::write(
             &fstab,
@@ -185,6 +186,7 @@ mod tests {
         );
         assert_eq!(fs::read_dir(etc.path()).unwrap().count(), 1);
 
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 }

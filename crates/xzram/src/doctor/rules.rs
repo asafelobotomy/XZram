@@ -323,9 +323,11 @@ mod tests {
         check_swapfile_snapshots(&mut issues, &[placement]);
         assert_eq!(issues[0].code, "swapfile_blocks_snapshots");
         assert_eq!(issues[0].severity, IssueSeverity::Error);
-        assert!(issues[0]
-            .message
-            .contains("cannot snapshot subvolume with active swapfile"));
+        assert!(
+            issues[0]
+                .message
+                .contains("cannot snapshot subvolume with active swapfile")
+        );
         assert!(issues[0].suggestion.as_deref().unwrap().contains("@swap"));
     }
 }

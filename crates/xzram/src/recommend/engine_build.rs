@@ -10,10 +10,10 @@ use super::engine_notes::{advisory_items, note_item};
 use super::engine_overflow::stage_overflow;
 use super::overflow::{has_active_disk_swap, probe_configured_disk_swap};
 use super::profile::{build_recommended_zram, pick_profile, profile_reference};
-use super::scales::{build_size_scales, RecommendScales, RecommendSizeScale};
+use super::scales::{RecommendScales, RecommendSizeScale, build_size_scales};
 use super::staging::{sysctl_needs_update, zram_for_staging, zram_needs_update};
 use super::types::{RecommendProfile, RecommendationItem, RecommendedDefaults, SystemContext};
-use super::zram_saturation::{grow_for_saturation, SaturationOutcome};
+use super::zram_saturation::{SaturationOutcome, grow_for_saturation};
 
 /// Optional overrides for overflow probing (tests inject free space / disk-swap flags).
 #[derive(Debug, Clone, Default)]

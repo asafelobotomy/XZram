@@ -4,7 +4,7 @@ use std::path::Path;
 
 use xzram::apply::guard::{decide, margin_bytes};
 use xzram::apply::{ApplyOptions, MemoryCheck};
-use xzram::status::{format_bytes, StatusReport, MIB};
+use xzram::status::{MIB, StatusReport, format_bytes};
 
 use super::Plan;
 

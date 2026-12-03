@@ -9,8 +9,8 @@ use xzram::sysctl::{self, SysctlValues};
 use xzram::validation;
 use zbus::message::Header;
 
-use super::auth::authorize;
 use super::Manager;
+use super::auth::authorize;
 
 fn invalid(e: impl ToString) -> zbus::fdo::Error {
     zbus::fdo::Error::InvalidArgs(e.to_string())

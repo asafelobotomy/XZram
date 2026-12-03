@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::backend::ZramBackendTrait;
 use crate::error::{Result, XzramError};
-use crate::status::{format_bytes, MemoryInfo, ZramDevice};
+use crate::status::{MemoryInfo, ZramDevice, format_bytes};
 
 /// Phrase every refusal contains (the uQ page and GUI key on it).
 pub const MEMORY_REFUSAL: &str = "not enough free memory";

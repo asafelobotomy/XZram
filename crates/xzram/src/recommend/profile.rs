@@ -4,7 +4,7 @@ use crate::config::default_zram_config;
 use crate::detect::{self, DetectionReport};
 use crate::status::StatusReport;
 
-use super::scales::{zram_size_formula, RecommendSizeScale};
+use super::scales::{RecommendSizeScale, zram_size_formula};
 use super::types::RecommendProfile;
 
 pub(super) fn pick_profile(detection: &DetectionReport, status: &StatusReport) -> RecommendProfile {

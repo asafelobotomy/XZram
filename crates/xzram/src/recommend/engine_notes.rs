@@ -3,7 +3,7 @@ use crate::checks;
 use crate::detect::DetectionReport;
 use crate::status::StatusReport;
 
-use super::types::{RecommendationItem, OVERFLOW_SWAPFILE_PATH};
+use super::types::{OVERFLOW_SWAPFILE_PATH, RecommendationItem};
 
 pub(super) fn note_item(
     summary: &str,
@@ -52,10 +52,11 @@ pub(super) fn advisory_items(
         ));
     }
 
-    if let Some(configured) = current_zram.and_then(|z| z.compression_algorithm.as_deref()) {
-        if let Some(active) = status.zram_devices.first() {
-            if checks::algorithm_mismatch(configured, &active.algorithm) {
-                items.push(note_item(
+    if let Some(configured) = current_zram.and_then(|z| z.compression_algorithm.as_deref())
+        && let Some(active) = status.zram_devices.first()
+        && checks::algorithm_mismatch(configured, &active.algorithm)
+    {
+        items.push(note_item(
                     "ZRAM algorithm mismatch",
                     format!(
                         "Advisory only — generator config specifies '{configured}' but active device uses '{}'. Check the ZRAM tab or Doctor; Apply defaults may restage generator settings but cannot force a live algorithm change alone.",
@@ -63,8 +64,6 @@ pub(super) fn advisory_items(
                     ),
                     Some("known-conflicts"),
                 ));
-            }
-        }
     }
 
     if checks::priority_inverted(&status.swaps) {

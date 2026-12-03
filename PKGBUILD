@@ -2,7 +2,7 @@
 # Local checkout package: builds the committed HEAD (git+file://$startdir). For AUR, use packaging/aur/.
 pkgbase=xzram
 pkgname=('xzram' 'xzram-gui')
-pkgver=0.7.8
+pkgver=0.7.9
 pkgrel=1
 pkgdesc="Cross-distro Linux swap management (zram, swap files, sysctl tuning)"
 arch=('x86_64' 'aarch64')

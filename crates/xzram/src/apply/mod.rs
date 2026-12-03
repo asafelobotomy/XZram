@@ -11,11 +11,11 @@ pub mod store_lock;
 pub mod types;
 
 pub use commands::*;
-pub use drain::{drain_overflow, plan_drain, DrainPlan, DrainTarget};
+pub use drain::{DrainPlan, DrainTarget, drain_overflow, plan_drain};
 pub use engine::*;
-pub use guard::{ApplyOptions, MemoryCheck, MEMORY_REFUSAL};
+pub use guard::{ApplyOptions, MEMORY_REFUSAL, MemoryCheck};
 pub use pending::*;
-pub use store_lock::{lock_helper_run, with_store_lock, HelperRunLock};
+pub use store_lock::{HelperRunLock, lock_helper_run, with_store_lock};
 pub use types::*;
 
 #[cfg(test)]

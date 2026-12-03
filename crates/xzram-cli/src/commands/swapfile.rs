@@ -48,11 +48,9 @@ pub(crate) fn run(
             };
             if now {
                 let mut create_payload = serde_json::to_value(&config)?;
-                if prepare {
-                    if let Some(obj) = create_payload.as_object_mut() {
-                        obj.insert("prepare".into(), serde_json::Value::Bool(true));
-                        obj.insert("mkdir_parents".into(), serde_json::Value::Bool(mkdir));
-                    }
+                if prepare && let Some(obj) = create_payload.as_object_mut() {
+                    obj.insert("prepare".into(), serde_json::Value::Bool(true));
+                    obj.insert("mkdir_parents".into(), serde_json::Value::Bool(mkdir));
                 }
                 let label = "Creating the swap file";
                 progress::run(ndjson, label, Watch::Nothing, serde_json::json!({}), || {

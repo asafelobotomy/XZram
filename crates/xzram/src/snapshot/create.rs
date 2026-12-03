@@ -10,7 +10,7 @@ use super::index::{
     write_manifest,
 };
 use super::paths::{
-    etc_path, managed_etc_files, snapshots_root, FSTAB, SYSCTL_FILE, ZRAMSWAP_FILE, ZRAM_CONF,
+    FSTAB, SYSCTL_FILE, ZRAM_CONF, ZRAMSWAP_FILE, etc_path, managed_etc_files, snapshots_root,
 };
 use super::types::{
     SnapshotArtifact, SnapshotArtifacts, SnapshotMeta, SnapshotSwapfile, SnapshotTrigger,
@@ -32,13 +32,12 @@ pub fn create_snapshot(
 
         let captured = capture_system_state()?;
 
-        if trigger == SnapshotTrigger::AppOpen {
-            if let Some(latest) = load_index()?.into_iter().next() {
-                if latest.state_hash == captured.state_hash {
-                    info!(id = %latest.id, "skipping duplicate app_open snapshot");
-                    return Ok(latest);
-                }
-            }
+        if trigger == SnapshotTrigger::AppOpen
+            && let Some(latest) = load_index()?.into_iter().next()
+            && latest.state_hash == captured.state_hash
+        {
+            info!(id = %latest.id, "skipping duplicate app_open snapshot");
+            return Ok(latest);
         }
 
         let id = format!("{}-{}", chrono_like_id(), trigger.as_str());
@@ -303,8 +302,10 @@ mod tests {
     fn test_env() -> TestEnv {
         let data = tempfile::tempdir().unwrap();
         let etc = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_DATA_DIR", data.path());
-        std::env::set_var("XZRAM_ETC_ROOT", etc.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
         TestEnv {
             _data: data,
             _etc: etc,
@@ -312,8 +313,10 @@ mod tests {
     }
 
     fn cleanup_test_env() {
-        std::env::remove_var("XZRAM_DATA_DIR");
-        std::env::remove_var("XZRAM_ETC_ROOT");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 
     #[test]

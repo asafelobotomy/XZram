@@ -137,7 +137,7 @@ fn build_staged(path: &Path, size_mb: u64) -> Result<PathBuf> {
             return Err(XzramError::Validation(format!(
                 "staging path {} is a directory",
                 staged.display()
-            )))
+            )));
         }
         Ok(_) => fs::remove_file(&staged)?,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}

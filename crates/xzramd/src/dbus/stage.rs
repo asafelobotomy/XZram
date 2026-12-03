@@ -1,13 +1,13 @@
 //! Staging methods of the Manager D-Bus interface (bodies kept out of `mod.rs`).
 
-use xzram::apply::{pending_is_empty, stage, PendingConfig, ZramConfig};
+use xzram::apply::{PendingConfig, ZramConfig, pending_is_empty, stage};
 use xzram::recommend;
 use xzram::validation;
 use zbus::message::Header;
 
 use super::auth::authorize;
 use super::util::{json_map, validate_staged_pending};
-use super::{reads, JsonReply, Manager};
+use super::{JsonReply, Manager, reads};
 
 pub(super) async fn stage_recommended_defaults(
     mgr: &Manager,

@@ -248,7 +248,8 @@ mod tests {
     fn stage_and_load_pending() {
         let _guard = test_lock();
         let dir = tempfile::tempdir().unwrap();
-        std::env::set_var("XZRAM_DATA_DIR", dir.path());
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::set_var("XZRAM_DATA_DIR", dir.path()) };
 
         let partial = PendingConfig {
             zram: Some(ZramConfig {
@@ -269,6 +270,7 @@ mod tests {
         clear_pending().unwrap();
         assert!(load_pending().unwrap().is_none());
 
-        std::env::remove_var("XZRAM_DATA_DIR");
+        // FIXME: Audit that the environment access only happens in single-threaded code.
+        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
     }
 }

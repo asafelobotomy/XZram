@@ -1,10 +1,10 @@
 //! Plans for the stored snapshots of the configuration.
 
 use xzram::snapshot::{SnapshotMeta, SnapshotTrigger};
-use xzram::status::{format_bytes, StatusReport, MIB};
+use xzram::status::{MIB, StatusReport, format_bytes};
 
-use super::files::{refuse_if_short, swapoff_check};
 use super::Plan;
+use super::files::{refuse_if_short, swapoff_check};
 
 fn mib(size_mb: u64) -> u64 {
     size_mb.saturating_mul(MIB)

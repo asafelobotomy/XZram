@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::status::{format_bytes, StatusReport};
+use crate::status::{StatusReport, format_bytes};
 
 /// zram use (of disksize) at which the device counts as full.
 pub const NEAR_FULL_RATIO: f64 = 0.9;

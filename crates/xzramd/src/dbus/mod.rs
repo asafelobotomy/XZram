@@ -10,14 +10,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, OwnedMutexGuard, Semaphore};
-use xzram::apply::{clear_pending, stage, PendingConfig, SwapfileConfig, SwapfileResizeConfig};
+use xzram::apply::{PendingConfig, SwapfileConfig, SwapfileResizeConfig, clear_pending, stage};
 use xzram::migrate::migrate_from_zram_tools;
 use xzram::snapshot;
 use xzram::sysctl::SysctlValues;
 use xzram::validation;
+use zbus::OwnedVariant;
 use zbus::interface;
 use zbus::message::Header;
-use zbus::OwnedVariant;
 
 use auth::authorize;
 use util::{json_map, validate_staged_pending};

@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 
 use super::staging::eval_zram_size_mb;
 use super::types::{
-    RecommendProfile, OVERFLOW_SWAPFILE_HIGH_MAX_MB, OVERFLOW_SWAPFILE_LOW_MAX_MB,
-    OVERFLOW_SWAPFILE_MAX_MB,
+    OVERFLOW_SWAPFILE_HIGH_MAX_MB, OVERFLOW_SWAPFILE_LOW_MAX_MB, OVERFLOW_SWAPFILE_MAX_MB,
+    RecommendProfile,
 };
 
 /// User-selectable size tier for zram or overflow swapfile.

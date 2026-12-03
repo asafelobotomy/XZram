@@ -60,10 +60,10 @@ pub(crate) fn pkexec_failure(
 ) -> anyhow::Error {
     match status.code() {
         Some(PKEXEC_DISMISSED) => {
-            return anyhow::anyhow!("Authorization cancelled (authentication dialog dismissed)")
+            return anyhow::anyhow!("Authorization cancelled (authentication dialog dismissed)");
         }
         Some(PKEXEC_NOT_AUTHORIZED) => {
-            return anyhow::anyhow!("Authorization denied (not authorized for this action)")
+            return anyhow::anyhow!("Authorization denied (not authorized for this action)");
         }
         _ => {}
     }
@@ -134,10 +134,10 @@ fn run_via_dbus(action: &str, payload: &str) -> anyhow::Result<()> {
 /// Helper path for pkexec — always the polkit `exec.path` annotation in release builds.
 /// Debug builds additionally honour `XZRAM_ALLOW_DEV_HELPER=1` + `XZRAM_DEV_HELPER`.
 pub(crate) fn find_helper_for_pkexec() -> anyhow::Result<String> {
-    if cfg!(debug_assertions) {
-        if let Some(dev) = dev_helper_override()? {
-            return Ok(dev);
-        }
+    if cfg!(debug_assertions)
+        && let Some(dev) = dev_helper_override()?
+    {
+        return Ok(dev);
     }
 
     if let Some(found) = ANNOTATED_HELPERS.iter().find(|p| Path::new(p).exists()) {

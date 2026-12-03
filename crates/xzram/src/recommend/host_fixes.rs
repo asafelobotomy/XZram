@@ -147,7 +147,7 @@ pub(crate) fn stage_host_fixes(
 mod tests {
     use super::*;
     use crate::apply::PendingConfig;
-    use crate::recommend::scales::{build_size_scales, RecommendScales};
+    use crate::recommend::scales::{RecommendScales, build_size_scales};
     use crate::recommend::types::{RecommendProfile, SystemContext};
     use crate::status::{MemoryInfo, ZramDevice};
 
@@ -273,9 +273,10 @@ mod tests {
         };
         stage_host_fixes(&mut r, &status_with_zram(), &probes);
         assert!(pending_is_empty(&r.pending));
-        assert!(r
-            .items
-            .iter()
-            .any(|i| i.summary.contains("zswap") && !i.will_stage));
+        assert!(
+            r.items
+                .iter()
+                .any(|i| i.summary.contains("zswap") && !i.will_stage)
+        );
     }
 }

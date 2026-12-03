@@ -8,8 +8,8 @@ members = [
 ]
 
 [workspace.package]
-version = "0.7.8"
-edition = "2021"
+version = "0.7.9"
+edition = "2024"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/asafelobotomy/XZram"
 rust-version = "1.89"
@@ -17,9 +17,14 @@ rust-version = "1.89"
 [workspace.dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
-fs2 = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Smaller, faster binaries (the same profile across uQ and its apps).
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
