@@ -181,3 +181,15 @@ jobs:
             upload+=(aur-out/SRCINFO)
           fi
           gh release upload "$TAG" "${upload[@]}" --clobber
+
+  # xzram-bin and xzram-gui-bin: this release prebuilt for the AUR, from the release-mode
+  # PKGBUILD above (aur-bin.yml).
+  bin:
+    needs: [aur-build, attach-release]
+    if: needs.aur-build.outputs.mode == 'release'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/aur-bin.yml
+    with:
+      tag: ${{ needs.aur-build.outputs.tag }}
+      artifact: ${{ needs.aur-build.outputs.artifact }}
