@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "uqtheme.h"
+#include "vendor/uq-wheel/uqwheel.h"
 
 #include <QApplication>
 #include <QIcon>
@@ -30,6 +31,9 @@ int main(int argc, char *argv[]) {
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/xzram-icon.png")));
 
     UqTheme::install(&app);
+    // The mouse wheel only scrolls: it never changes a combo box, spin box, slider or tab the
+    // pointer is over (uQ's uq-wheel kit).
+    uqwheel::guardWidgets();
 
     MainWindow window;
     window.show();
