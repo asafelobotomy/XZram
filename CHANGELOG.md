@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.10] - 2026-12-04
+
+### Fixed
+- `xzramd --version` and `--help` answer and leave: they used to try to start the service (and fail, without the system bus name)
+- `xzram-qt --version` and `--help` answer in a terminal: without a display they used to abort
+
 ## [0.7.9] - 2026-12-03
 
 ### Changed
