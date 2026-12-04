@@ -21,3 +21,7 @@ files = ["crates/xzram/src/uq_fs.rs"]
 [uq-pagetest]
 version = "1.0.0"
 dir = "tests/uq"
+
+[uq-wheel]
+version = "1.0.0"
+files = ["gui/xzram-qt/vendor/uq-wheel/uqwheel.h", "gui/xzram-qt/vendor/uq-wheel/uqwheel_widgets.cpp"]

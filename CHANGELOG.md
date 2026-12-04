@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.11] - 2026-12-04
+
+### Fixed
+
+- **The mouse wheel only scrolls in the window.** Scrolling with the pointer passing over a combo
+  box, number box or slider changed that setting, and over the tabs it switched tab. The wheel
+  now scrolls the page and never changes a control (uQ's `uq-wheel` kit, pinned in
+  `uq/native.toml`). The Memory page in uQ Settings gets the same fix with uQ 0.3.65.
+
 ## [0.7.10] - 2026-12-04
 
 ### Fixed

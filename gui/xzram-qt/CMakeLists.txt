@@ -12,6 +12,7 @@ set(SOURCES
     jsonloader.cpp
     uqtheme.cpp
     vendor/uq-theme/uqtheme.cpp
+    vendor/uq-wheel/uqwheel_widgets.cpp
     linkedoptimize.cpp
     resources.qrc
     widgets/pendingbanner.cpp
@@ -40,6 +41,7 @@ set(HEADERS
     jsonloader.h
     uqtheme.h
     vendor/uq-theme/uqtheme.h
+    vendor/uq-wheel/uqwheel.h
     linkedoptimize.h
     widgets/pendingbanner.h
     widgets/dashboardwidget.h
