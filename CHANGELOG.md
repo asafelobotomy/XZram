@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- uQ's `uq-theme` kit 1.2.0 in the Qt GUI: run inside a Flatpak, it follows uQ's theme from the
+  host's state folder. CI's shared uQ workflows (page check, AUR -bin) are pinned at uQ 0.3.85.
+
 ### Security
 
 - **serde_json 1.0.157** (RUSTSEC-2026-0649, RUSTSEC-2026-0650): a `RawValue` read from a `Map`
