@@ -17,7 +17,7 @@ _srcname=XZram
 source=("$_srcname-$pkgver.tar.gz::https://github.com/asafelobotomy/XZram/archive/refs/tags/v$pkgver.tar.gz")
 # Pinned from the published v$pkgver tag archive (release CI: scripts/ci-aur-package.sh
 # AUR_MODE=release). Re-pin on every version bump.
-sha256sums=('0000000000000000000000000000000000000000000000000000000000000000')
+sha256sums=('dc99ae4282d534e4ceacac0138ded95a596d67064d6755ad3101b81ef355a216')
 
 conflicts+=('uq<0.3.41')  # uq-compat: from uQ's compat/family.toml
 
