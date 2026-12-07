@@ -20,6 +20,11 @@
   <project_license>GPL-3.0-or-later</project_license>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.12" date="2026-12-07">
+      <description>
+        <p>serde_json 1.0.157, which fixes two security advisories (RUSTSEC-2026-0649, RUSTSEC-2026-0650). Inside a Flatpak, the window follows uQ's theme.</p>
+      </description>
+    </release>
     <release version="0.7.11" date="2026-12-04">
       <description>
         <p>The mouse wheel only scrolls: it no longer changes a combo box, number box, slider or tab the pointer is over.</p>
