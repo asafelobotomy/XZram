@@ -17,8 +17,3 @@ pub use guard::{ApplyOptions, MEMORY_REFUSAL, MemoryCheck};
 pub use pending::*;
 pub use store_lock::{HelperRunLock, lock_helper_run, with_store_lock};
 pub use types::*;
-
-#[cfg(test)]
-pub(crate) fn test_lock() -> std::sync::MutexGuard<'static, ()> {
-    crate::test_env_lock()
-}

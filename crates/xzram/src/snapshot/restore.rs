@@ -239,46 +239,18 @@ fn restore_fstab(snapshot_dir: &Path, was_present: bool, messages: &mut Vec<Stri
 mod tests {
     use super::*;
     use crate::snapshot::create::create_snapshot;
-    use crate::snapshot::test_lock;
+    use crate::snapshot::test_env;
     use crate::snapshot::types::SnapshotTrigger;
-
-    struct TestEnv {
-        _data: tempfile::TempDir,
-        _etc: tempfile::TempDir,
-    }
-
-    fn test_env() -> TestEnv {
-        let data = tempfile::tempdir().unwrap();
-        let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
-        TestEnv {
-            _data: data,
-            _etc: etc,
-        }
-    }
-
-    fn cleanup_test_env() {
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
-    }
 
     #[test]
     fn restore_unknown_id_errors() {
-        let _guard = test_lock();
         let _env = test_env();
         let err = restore_snapshot("does-not-exist").unwrap_err().to_string();
         assert!(err.contains("not found") || err.contains("NotFound") || err.contains("missing"));
-        cleanup_test_env();
     }
 
     #[test]
     fn restore_writes_etc_files_from_snapshot() {
-        let _guard = test_lock();
         let env = test_env();
         let etc = env._etc.path();
 
@@ -317,13 +289,10 @@ mod tests {
             fs::read_to_string(etc.join("sysctl.d/99-xzram.conf")).unwrap(),
             sysctl_orig
         );
-
-        cleanup_test_env();
     }
 
     #[test]
     fn hermetic_restore_detects_new_swapfile_and_keeps_new_mounts() {
-        let _guard = test_lock();
         let env = test_env();
         let etc = env._etc.path();
 
@@ -360,7 +329,5 @@ mod tests {
         assert!(fstab.contains("UUID=data /data ext4"));
         assert!(fstab.contains("/swapfile none swap"));
         assert!(!fstab.contains("/swap/new"));
-
-        cleanup_test_env();
     }
 }

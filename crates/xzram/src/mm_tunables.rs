@@ -225,10 +225,9 @@ mod tests {
 
     #[test]
     fn apply_merges_drop_in_under_etc_root() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
+        vars.set("XZRAM_ETC_ROOT", etc.path());
 
         apply(&MmTunables {
             mglru_min_ttl_ms: Some(1000),
@@ -242,8 +241,6 @@ mod tests {
         .unwrap();
         let content = std::fs::read_to_string(etc.path().join(MM_TMPFILES)).unwrap();
         let reread = read_drop_in();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
         assert!(content.contains("w- /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000"));
         assert!(

@@ -62,10 +62,9 @@ mod tests {
 
     #[test]
     fn helper_lock_is_exclusive_and_released_on_drop() {
-        let _env = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let dir = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_DATA_DIR", dir.path()) };
+        vars.set("XZRAM_DATA_DIR", dir.path());
         let held = lock_helper_run().unwrap();
         let other = OpenOptions::new()
             .read(true)
@@ -75,7 +74,5 @@ mod tests {
         assert!(other.try_lock().is_err());
         drop(held);
         assert!(other.try_lock().is_ok());
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
     }
 }

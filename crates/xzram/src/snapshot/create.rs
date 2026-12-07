@@ -292,32 +292,7 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
 mod tests {
     use super::*;
     use crate::apply::types::{SwapfileConfig, ZramConfig};
-    use crate::snapshot::test_lock;
-
-    struct TestEnv {
-        _data: tempfile::TempDir,
-        _etc: tempfile::TempDir,
-    }
-
-    fn test_env() -> TestEnv {
-        let data = tempfile::tempdir().unwrap();
-        let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_DATA_DIR", data.path()) };
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
-        TestEnv {
-            _data: data,
-            _etc: etc,
-        }
-    }
-
-    fn cleanup_test_env() {
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
-    }
+    use crate::snapshot::test_env;
 
     #[test]
     fn civil_from_days_known_dates() {
@@ -369,7 +344,6 @@ mod tests {
 
     #[test]
     fn create_and_list_snapshot() {
-        let _guard = test_lock();
         let env = test_env();
         let etc = env._etc.path();
         fs::create_dir_all(etc.join("systemd")).unwrap();
@@ -381,13 +355,10 @@ mod tests {
         let list = super::super::index::list_snapshots().unwrap();
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].id, meta.id);
-
-        cleanup_test_env();
     }
 
     #[test]
     fn app_open_dedup_skips_identical_hash() {
-        let _guard = test_lock();
         let env = test_env();
         fs::write(env._etc.path().join("fstab"), "test\n").unwrap();
 
@@ -395,7 +366,5 @@ mod tests {
         let second = create_snapshot(SnapshotTrigger::AppOpen, None, None).unwrap();
         assert_eq!(first.id, second.id);
         assert_eq!(super::super::index::list_snapshots().unwrap().len(), 1);
-
-        cleanup_test_env();
     }
 }

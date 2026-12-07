@@ -168,7 +168,6 @@ pub fn pending_is_empty(config: &PendingConfig) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::apply::test_lock;
     use crate::apply::types::ZramConfig;
 
     #[test]
@@ -246,10 +245,9 @@ mod tests {
 
     #[test]
     fn stage_and_load_pending() {
-        let _guard = test_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let dir = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_DATA_DIR", dir.path()) };
+        vars.set("XZRAM_DATA_DIR", dir.path());
 
         let partial = PendingConfig {
             zram: Some(ZramConfig {
@@ -269,8 +267,5 @@ mod tests {
 
         clear_pending().unwrap();
         assert!(load_pending().unwrap().is_none());
-
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_DATA_DIR") };
     }
 }

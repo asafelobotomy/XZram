@@ -159,57 +159,47 @@ mod tests {
 
     #[test]
     fn managed_path_honors_etc_root() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
+        vars.set("XZRAM_ETC_ROOT", etc.path());
         let path = ZramGeneratorBackend::managed_config_path();
         assert!(path.starts_with(etc.path()));
         assert!(path.ends_with(std::path::Path::new("systemd/zram-generator.conf")));
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 
     #[test]
     fn disable_at_boot_writes_override_only() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
+        vars.set("XZRAM_ETC_ROOT", etc.path());
         let conf = etc.path().join("systemd/zram-generator.conf");
         fs::create_dir_all(conf.parent().unwrap()).unwrap();
         fs::write(&conf, "[zram0]\nzram-size = ram / 2\n").unwrap();
         let result = ZramGeneratorBackend.disable_at_boot();
         let content = fs::read_to_string(&conf).unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
         result.unwrap();
         assert!(content.is_empty());
     }
 
     #[test]
     fn disable_writes_empty_override_under_etc_root() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
+        vars.set("XZRAM_ETC_ROOT", etc.path());
         let conf = etc.path().join("systemd/zram-generator.conf");
         fs::create_dir_all(conf.parent().unwrap()).unwrap();
         fs::write(&conf, "[zram0]\nzram-size = ram / 2\n").unwrap();
         let result = ZramGeneratorBackend.disable();
         let content = fs::read_to_string(&conf).unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
         result.unwrap();
         assert!(content.is_empty());
     }
 
     #[test]
     fn configure_keeps_other_sections_and_unmodeled_keys() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
+        vars.set("XZRAM_ETC_ROOT", etc.path());
         let conf = etc.path().join("systemd/zram-generator.conf");
         fs::create_dir_all(conf.parent().unwrap()).unwrap();
         fs::write(
@@ -229,8 +219,6 @@ mod tests {
             mount_point: None,
         });
         let content = fs::read_to_string(&conf).unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
         result.unwrap();
         assert!(
             content.contains("zram-size = min(ram, 16384)\n"),

@@ -81,16 +81,13 @@ mod tests {
 
     #[test]
     fn disable_writes_tmpfiles_drop_in_under_etc_root() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
+        vars.set("XZRAM_ETC_ROOT", etc.path());
 
         let messages = disable().unwrap();
         let content = std::fs::read_to_string(etc.path().join(ZSWAP_TMPFILES)).unwrap();
         let persisted = persistently_disabled();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
         assert!(content.contains("w- /sys/module/zswap/parameters/enabled - - - - N"));
         assert_eq!(messages.len(), 1, "hermetic run must not touch sysfs");

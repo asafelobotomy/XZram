@@ -255,12 +255,11 @@ mod tests {
 
     #[test]
     fn set_merges_existing_drop_in_keys() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let dir = tempfile::tempdir().unwrap();
         let etc = dir.path().join("etc");
         std::fs::create_dir_all(etc.join("sysctl.d")).unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", &etc) };
+        vars.set("XZRAM_ETC_ROOT", &etc);
         let path = etc.join("sysctl.d/99-xzram.conf");
         std::fs::write(
             &path,
@@ -281,8 +280,6 @@ mod tests {
         assert!(content.contains("vm.swappiness = 180"));
         assert!(content.contains("vm.page-cluster = 0"));
         assert!(content.contains("vm.watermark_scale_factor = 125"));
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
     }
 
     #[test]
@@ -360,16 +357,13 @@ mod tests {
 
     #[test]
     fn set_writes_and_rereads_byte_keys() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let dir = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", dir.path()) };
+        vars.set("XZRAM_ETC_ROOT", dir.path());
         set(&recommended_defaults()).unwrap();
         let path = dir.path().join(SYSCTL_FILE);
         let content = std::fs::read_to_string(&path).unwrap();
         let reread = read_drop_in(&path);
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
         assert!(content.contains("vm.dirty_bytes = 268435456"));
         assert!(content.contains("vm.vfs_cache_pressure = 50"));
