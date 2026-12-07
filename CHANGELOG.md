@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **serde_json 1.0.157** (RUSTSEC-2026-0649, RUSTSEC-2026-0650): a `RawValue` read from a `Map`
+  is checked to be valid JSON, and nested `RawValue` input can no longer overflow the stack.
+
 ## [0.7.11] - 2026-12-04
 
 ### Fixed
