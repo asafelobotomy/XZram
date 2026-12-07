@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.12] - 2026-12-07
+
 ### Changed
 
 - uQ's `uq-theme` kit 1.2.0 in the Qt GUI: run inside a Flatpak, it follows uQ's theme from the
