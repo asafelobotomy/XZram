@@ -108,17 +108,14 @@ mod tests {
 
     #[test]
     fn enable_writes_both_drop_ins_under_etc_root() {
-        let _guard = crate::test_env_lock();
+        let mut vars = crate::test_env::TestVars::new();
         let etc = tempfile::tempdir().unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::set_var("XZRAM_ETC_ROOT", etc.path()) };
+        vars.set("XZRAM_ETC_ROOT", etc.path());
 
         let messages = enable_oomd().unwrap();
         let root = std::fs::read_to_string(etc.path().join(OOMD_ROOT_DROPIN)).unwrap();
         let user = std::fs::read_to_string(etc.path().join(OOMD_USER_DROPIN)).unwrap();
         let session = std::fs::read_to_string(etc.path().join(OOMD_SESSION_DROPIN)).unwrap();
-        // FIXME: Audit that the environment access only happens in single-threaded code.
-        unsafe { std::env::remove_var("XZRAM_ETC_ROOT") };
 
         assert!(root.contains("[Slice]\nManagedOOMSwap=kill"));
         assert!(user.contains("[Service]\nManagedOOMMemoryPressure=kill"));
