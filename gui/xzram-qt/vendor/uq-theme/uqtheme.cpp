@@ -1,4 +1,4 @@
-// uq-theme 1.1.0 (see uqtheme.h)
+// uq-theme 1.2.0 (see uqtheme.h)
 #include "uqtheme.h"
 
 #include <QDir>
@@ -19,7 +19,9 @@ QString tokensPath(const char *overrideVar)
         if (!env.isEmpty())
             return env;
     }
-    QString state = qEnvironmentVariable("XDG_STATE_HOME");
+    // Inside a Flatpak ($FLATPAK_ID set) the host's folder, where uQ writes.
+    QString state = qEnvironmentVariable(qEnvironmentVariableIsEmpty("FLATPAK_ID") ? "XDG_STATE_HOME"
+                                                                                  : "HOST_XDG_STATE_HOME");
     if (!QDir::isAbsolutePath(state))
         state = QDir::homePath() + QStringLiteral("/.local/state");
     return state + QStringLiteral("/uq/theme/tokens.json");
