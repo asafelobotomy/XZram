@@ -25,3 +25,7 @@ dir = "tests/uq"
 [uq-wheel]
 version = "1.0.0"
 files = ["gui/xzram-qt/vendor/uq-wheel/uqwheel.h", "gui/xzram-qt/vendor/uq-wheel/uqwheel_widgets.cpp"]
+
+[uq-page]
+version = "1.0.0"
+files = ["uq/pages/xzram/uq-page.js"]
