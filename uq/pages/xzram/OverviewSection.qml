@@ -36,6 +36,7 @@ ColumnLayout {
 
     SettingRow {
         settingId: "memory"
+        iconName: "media-flash"
         label: "Memory and swap in use"
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true

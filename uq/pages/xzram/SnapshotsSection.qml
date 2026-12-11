@@ -17,6 +17,7 @@ ColumnLayout {
 
     SettingRow {
         settingId: "snapshots"
+        iconName: "document-save-all"
         label: section.rows.length === 0 ? "No snapshots yet" : Logic.plural(section.rows.length, "snapshot", "snapshots")
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true
@@ -61,6 +62,7 @@ ColumnLayout {
 
             SettingRow {
                 label: row.modelData.label
+                iconName: "document-save"
                 Layout.fillWidth: true
 
                 UqLabel {

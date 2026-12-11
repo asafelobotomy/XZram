@@ -360,8 +360,7 @@ SettingsPage {
         QQC2.Button {
             objectName: "moreButton"
             visible: page.moreAvailable
-            text: "More in XZram"
-            flat: true
+            text: "Open XZram"
             onClicked: page.openXzram()
         }
     ]
