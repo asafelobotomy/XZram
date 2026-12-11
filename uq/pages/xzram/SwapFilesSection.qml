@@ -33,6 +33,7 @@ ColumnLayout {
     }
     SettingRow {
         settingId: "swaps"
+        iconName: "drive-harddisk"
         label: section.files.length === 0 ? "No swap files" : Logic.plural(section.files.length, "swap file", "swap files")
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true
@@ -56,6 +57,7 @@ ColumnLayout {
 
             SettingRow {
                 label: row.modelData.path
+                iconName: "text-x-generic"
                 highlight: section.host ? section.host.highlight : ""
                 Layout.fillWidth: true
 
@@ -117,6 +119,7 @@ ColumnLayout {
         SettingRow {
             required property var modelData
             label: modelData.name
+            iconName: "drive-harddisk"
             Layout.fillWidth: true
 
             UqLabel {

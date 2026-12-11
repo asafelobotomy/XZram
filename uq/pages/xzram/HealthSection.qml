@@ -15,6 +15,7 @@ ColumnLayout {
 
     SettingRow {
         settingId: "health"
+        iconName: "dialog-information"
         label: section.doctor ? section.doctor.summary : (section.host && section.host.doctorLoading ? "Checking…" : "Health check")
         highlight: section.host ? section.host.highlight : ""
         Layout.fillWidth: true

@@ -52,6 +52,7 @@ ColumnLayout {
         id: sizeRow
         settingId: "zram-size"
         label: "Compressed memory size"
+        iconName: "media-flash"
         highlight: section.host ? section.host.highlight : ""
         visible: section.zram !== null && section.zram.configured
         Layout.fillWidth: true
@@ -82,6 +83,7 @@ ColumnLayout {
         id: algorithmRow
         settingId: "zram-algorithm"
         label: "Compression"
+        iconName: "package-x-generic"
         highlight: section.host ? section.host.highlight : ""
         visible: section.zram !== null && section.zram.configured
         Layout.fillWidth: true
@@ -119,6 +121,7 @@ ColumnLayout {
         id: priorityRow
         settingId: "zram-priority"
         label: "Priority"
+        iconName: "view-sort"
         highlight: section.host ? section.host.highlight : ""
         visible: section.zram !== null && section.zram.configured
         Layout.fillWidth: true

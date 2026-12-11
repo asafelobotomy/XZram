@@ -33,6 +33,7 @@ ColumnLayout {
             SettingRow {
                 settingId: item.modelData.key === "swappiness" ? "swappiness" : "tuning"
                 label: item.modelData.label
+                iconName: ({ "swappiness": "media-flash", "page-cluster": "go-next", "vfs-cache-pressure": "folder", "watermark-scale-factor": "speedometer", "watermark-boost-factor": "go-up" })[item.modelData.key] || "configure"
                 highlight: section.host ? section.host.highlight : ""
                 Layout.fillWidth: true
 
