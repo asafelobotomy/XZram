@@ -31,5 +31,5 @@ version = "1.1.0"
 files = ["uq/pages/xzram/uq-page.js"]
 
 [uq-speed]
-version = "1.0.0"
+version = "1.0.1"
 files = ["scripts/check-uq-speed.py"]
