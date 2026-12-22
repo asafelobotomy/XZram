@@ -142,6 +142,7 @@ ColumnLayout {
         UqComboBox {
             id: pathBox
             objectName: "newPath"
+            Accessible.name: "Where the new swap file goes"
             model: Logic.SWAPFILE_PATHS
             Layout.preferredWidth: 200
         }
@@ -149,6 +150,7 @@ ColumnLayout {
             id: newSize
             objectName: "newSize"
             placeholderText: "Size in GB"
+            Accessible.name: placeholderText
             text: "4"
             Layout.preferredWidth: 100
             inputMethodHints: Qt.ImhFormattedNumbersOnly
