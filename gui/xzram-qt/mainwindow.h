@@ -3,6 +3,7 @@
 
 #include "refreshrunner.h"
 
+#include <QHash>
 #include <QMainWindow>
 #include <QString>
 
@@ -79,6 +80,8 @@ private:
     LinkedOptimize::Runner *m_linkedOptimizeRunner = nullptr;
     RefreshRunner *m_refresher = nullptr;
     bool m_fullRefreshQueued = false;
+    bool m_fullRefresh = false; // the batch in flight is a full one
+    QHash<int, QString> m_shown; // what each query said when the pages last took it
     QString m_pendingLinkedAnchor;
     bool m_linkedOptimizeEnabled = true;
     bool m_applyingLinkedOptimize = false;

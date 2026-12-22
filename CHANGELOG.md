@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **The window is drawn again only when something changed.** Every regular update filled in and drew every page again, with the same numbers too.
+
 ## [0.7.14] - 2026-12-21
 
 - **XZram rests while nobody is looking.** The window asked for the current numbers every few seconds even while minimised or on another workspace. It now waits, and catches up when it is back.
