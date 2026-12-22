@@ -118,7 +118,7 @@ jobs:
       - name: Install Qt6 and build
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake qt6-base-dev qt6-base-dev-tools
+          sudo apt-get install -y cmake qt6-base-dev qt6-base-dev-tools xvfb dbus
           cmake -S gui -B build-gui
           cmake --build build-gui
         env:
@@ -128,6 +128,9 @@ jobs:
         run: make gui-smoke
         env:
           QT_QPA_PLATFORM: offscreen
+      # uQ's uq-speed kit: the window opens fast, rests while idle, and quits.
+      - name: Opens fast, rests, quits
+        run: env -u QT_QPA_PLATFORM python3 scripts/check-uq-speed.py -- build-gui/xzram-qt
 
   uq:
     # The uQ Settings page (uq/): its Node and QML tests against uQ's page test kit (tests/uq,
