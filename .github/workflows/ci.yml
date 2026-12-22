@@ -130,7 +130,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
       # uQ's uq-speed kit: the window opens fast, rests while idle, and quits.
       - name: Opens fast, rests, quits
-        run: env -u QT_QPA_PLATFORM python3 scripts/check-uq-speed.py -- build-gui/xzram-qt
+        run: env -u QT_QPA_PLATFORM python3 scripts/check-uq-speed.py -- build-gui/xzram-qt/xzram-qt
 
   uq:
     # The uQ Settings page (uq/): its Node and QML tests against uQ's page test kit (tests/uq,
