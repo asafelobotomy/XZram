@@ -15,7 +15,7 @@ class Watcher;
 
 // Follows the uQ desktop theme. uqd renders ~/.local/state/uq/theme/tokens.json; uQ's shared
 // uq-theme module (vendor/uq-theme, copied unchanged from uQ's native/uq-theme) reads and watches
-// it, and this applies a palette (Fusion style, so every control follows the palette) plus the UI
+// it, and this applies a palette (uQ's Qt style or Fusion, so every control follows the palette) plus the UI
 // font, and re-applies whenever the tokens change, so a running window re-themes live.
 //
 // Without a tokens file (not running under uQ) or with XZRAM_THEME=system the system palette

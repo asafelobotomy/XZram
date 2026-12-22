@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.16] - 2026-12-22
+
+- **Scroll bars are thin and stay where you can see them.** The window uses uQ's own style when it is there, so its scroll bars are thin, stay in sight and follow uQ's Settings › Look and layouts › Windows (uQ 0.3.112 or newer).
+
 ## [0.7.15] - 2026-12-22
 
 - **Changed settings stand out.** In XZram and on its page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back.

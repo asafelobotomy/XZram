@@ -1,4 +1,4 @@
-// uq-theme 1.3.0
+// uq-theme 1.4.0
 //
 // uQ's theme tokens ($XDG_STATE_HOME/uq/theme/tokens.json, written by uqd) for a Qt 6 app, and a
 // live follow of that file. Vendor uqtheme.h and uqtheme.cpp unchanged (see uQ's
@@ -9,7 +9,7 @@
 //
 //   {present, name, variant, colors{bg, surface, ...}, radius, gapIn, gapOut, borderWidth,
 //    fontUi, fontMono, fontSize, iconTheme, motion{fast, base, slow, reduce},
-//    highlightChanged}
+//    highlightChanged, scrollbar{size, autoHide}}
 //
 // motion (1.1.0) is in ms and all 0 when the user turned on Reduce motion; a uQ older than 0.3.36
 // writes none, so it is uQ's defaults (100, 140, 220) then.
