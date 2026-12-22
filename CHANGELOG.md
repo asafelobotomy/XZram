@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Changed settings stand out.** In XZram and on its page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back.
 - **Memory boost goes up to 15000,** the kernel's own value for `vm.watermark_boost_factor`, which XZram refused to set before.
 
+## [0.7.14] - 2026-12-21
+
+- **XZram rests while nobody is looking.** The window asked for the current numbers every few seconds even while minimised or on another workspace. It now waits, and catches up when it is back.
+
 ## [0.7.13] - 2026-12-11
 
 - **Settings page looks like uQ's own.** Every setting row has an icon, and the header's flat "More in XZram" link is now an "Open XZram" button like other apps' pages. The page test stubs move to uq-pagetest 1.1.0, whose SettingRow takes iconName.
