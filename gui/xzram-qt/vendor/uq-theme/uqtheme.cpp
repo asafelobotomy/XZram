@@ -1,4 +1,4 @@
-// uq-theme 1.3.0 (see uqtheme.h)
+// uq-theme 1.4.0 (see uqtheme.h)
 #include "uqtheme.h"
 
 #include <QDir>
@@ -56,6 +56,7 @@ QVariantMap parse(const QByteArray &text)
     const QJsonObject motion = v.value(QStringLiteral("motion")).toObject();
     const bool reduce = motion.value(QStringLiteral("reduce")).toBool(false);
     const auto ms = [&](const char *key, int def) { return reduce ? 0 : num(motion, key, def, 1000); };
+    const QJsonObject scrollbar = v.value(QStringLiteral("scrollbar")).toObject();
     const bool light = v.value(QStringLiteral("variant")).toString() == QLatin1String("light");
     return {
         {QStringLiteral("present"), true},
@@ -77,6 +78,9 @@ QVariantMap parse(const QByteArray &text)
                      {QStringLiteral("slow"), ms("slow", 220)},
                      {QStringLiteral("reduce"), reduce}}},
         {QStringLiteral("highlightChanged"), v.value(QStringLiteral("highlight_changed")).toBool(true)},
+        {QStringLiteral("scrollbar"),
+         QVariantMap{{QStringLiteral("size"), std::max(num(scrollbar, "size", 4, 24), 2)},
+                     {QStringLiteral("autoHide"), scrollbar.value(QStringLiteral("auto_hide")).toBool(false)}}},
     };
 }
 

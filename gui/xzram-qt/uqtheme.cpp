@@ -134,9 +134,14 @@ bool UqTheme::applyTokens() {
         p.setColor(QPalette::Disabled, role, muted);
     }
 
-    // Fusion is the style that follows a palette completely; the platform default may not.
-    if (QStyleFactory::keys().contains(QStringLiteral("Fusion"), Qt::CaseInsensitive)) {
-        m_app->setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+    // uQ's own style where uQ installs it (its scroll bars follow Settings there), else Fusion: both
+    // follow a palette completely; the platform default may not.
+    const QStringList styles = QStyleFactory::keys();
+    for (const QString &name : {QStringLiteral("uq"), QStringLiteral("Fusion")}) {
+        if (styles.contains(name, Qt::CaseInsensitive)) {
+            m_app->setStyle(QStyleFactory::create(name));
+            break;
+        }
     }
     m_app->setPalette(p);
 
