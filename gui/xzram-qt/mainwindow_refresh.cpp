@@ -62,6 +62,7 @@ void MainWindow::requestRefresh(bool full) {
     if (!full && m_tabs->currentWidget() == m_snapshotPage) {
         queries.append(Q::Snapshots);
     }
+    m_fullRefresh = full;
     m_refresher->start(queries);
 }
 
@@ -69,10 +70,20 @@ void MainWindow::onRefreshFinished(const RefreshRunner::Results &results) {
     updateStatusLabel(results.daemonActive);
     m_settingsPage->setDaemonActive(results.daemonActive);
 
+    // A regular update that says the same as before changes nothing, so the pages aren't filled in
+    // and drawn again. A full one always is: it also puts back what was typed but not applied.
+    RefreshRunner::Results fresh = results;
+    if (!m_fullRefresh) {
+        fresh.json.removeIf([this](const auto &entry) {
+            return m_shown.contains(entry.key()) && m_shown.value(entry.key()) == entry.value();
+        });
+    }
+    m_shown.insert(fresh.json);
+
     // Per-widget order mirrors the original synchronous populate (some setters depend on it).
-    const auto feed = [&results](Q query, const auto &setter) {
-        if (results.has(query)) {
-            setter(results.value(query));
+    const auto feed = [&fresh](Q query, const auto &setter) {
+        if (fresh.has(query)) {
+            setter(fresh.value(query));
         }
     };
     feed(Q::Status, [this](const QString &j) { m_dashboard->setStatusJson(j); });
