@@ -41,6 +41,10 @@ void ChangedForm::addSetting(const QString &label, QWidget *control, std::functi
     if (auto *name = qobject_cast<QLabel *>(m_form->labelForField(field))) {
         name->setBuddy(control);
     }
+    // Screen readers get no name for a spin box from its label alone.
+    if (control->accessibleName().isEmpty()) {
+        control->setAccessibleName(label);
+    }
     m_rows.append({field, button, std::move(changed)});
 }
 

@@ -76,6 +76,7 @@ SwapfileWidget::SwapfileWidget(QWidget *parent) : QWidget(parent) {
 
     auto *pathRow = new QHBoxLayout();
     m_pathEdit = new QLineEdit(createGroup);
+    m_pathEdit->setAccessibleName(tr("Path"));
     m_browseButton = new QPushButton(tr("Browse…"), createGroup);
     m_browseButton->setToolTip(tr("Choose where to create the swap file."));
     pathRow->addWidget(m_pathEdit, 1);
@@ -83,12 +84,14 @@ SwapfileWidget::SwapfileWidget(QWidget *parent) : QWidget(parent) {
     createLayout->addRow(tr("Path"), pathRow);
 
     m_sizeSpin = new QSpinBox(createGroup);
+    m_sizeSpin->setAccessibleName(tr("Size"));
     m_sizeSpin->setRange(64, 1024 * 1024);
     m_sizeSpin->setSuffix(tr(" MiB"));
     m_sizeSpin->setValue(4096);
     createLayout->addRow(tr("Size"), m_sizeSpin);
 
     m_prioritySpin = new QSpinBox(createGroup);
+    m_prioritySpin->setAccessibleName(tr("Priority"));
     m_prioritySpin->setRange(-1, 32767);
     m_prioritySpin->setValue(10);
     createLayout->addRow(tr("Priority"), m_prioritySpin);
