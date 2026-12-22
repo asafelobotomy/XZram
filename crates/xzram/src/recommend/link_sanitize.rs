@@ -151,7 +151,7 @@ pub(super) fn sanitize_sysctl(pending: &mut PendingConfig, adjustments: &mut Vec
         }
     }
     if let Some(v) = sc.watermark_boost_factor {
-        let c = clamp_u32(v, 10000);
+        let c = clamp_u32(v, 15000);
         if c != v {
             sc.watermark_boost_factor = Some(c);
             changed = true;

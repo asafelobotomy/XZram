@@ -1,4 +1,5 @@
 #include "settingswidget.h"
+#include "changedform.h"
 #include "uqtheme.h"
 
 #include "xzramcli.h"
@@ -20,6 +21,12 @@ constexpr auto kKeyRefreshMs = "refreshIntervalMs";
 constexpr auto kKeyConfirmApply = "confirmBeforeApply";
 constexpr auto kKeyLinkedOptimize = "linkedOptimize";
 constexpr auto kKeyPruneKeep = "pruneKeepDefault";
+
+// What each preference starts as.
+constexpr int kDefaultRefreshMs = 5000;
+constexpr bool kDefaultConfirmApply = true;
+constexpr bool kDefaultLinkedOptimize = true;
+constexpr int kDefaultPruneKeep = 50;
 } // namespace
 
 SettingsWidget::SettingsWidget(QWidget *parent) : QWidget(parent) {
@@ -33,18 +40,26 @@ SettingsWidget::SettingsWidget(QWidget *parent) : QWidget(parent) {
     UqTheme::setRole(intro, "muted");
     layout->addWidget(intro);
 
-    auto *prefs = new QGroupBox(tr("Preferences"), this);
-    auto *form = new QFormLayout(prefs);
+    auto *prefs = m_prefs = new ChangedForm(tr("Preferences"), this);
+    // The default of a check box, as its own text says it.
+    const auto onOff = [](bool on) { return on ? tr("On") : tr("Off"); };
 
     m_intervalCombo = new QComboBox(prefs);
     m_intervalCombo->addItem(tr("Off"), 0);
     m_intervalCombo->addItem(tr("2 seconds"), 2000);
     m_intervalCombo->addItem(tr("5 seconds"), 5000);
     m_intervalCombo->addItem(tr("10 seconds"), 10000);
-    form->addRow(tr("Auto-refresh"), m_intervalCombo);
+    prefs->addSetting(
+        tr("Auto-refresh"), m_intervalCombo,
+        [this] { return refreshIntervalMs() != kDefaultRefreshMs; },
+        m_intervalCombo->itemText(m_intervalCombo->findData(kDefaultRefreshMs)),
+        [this] { m_intervalCombo->setCurrentIndex(m_intervalCombo->findData(kDefaultRefreshMs)); });
 
     m_confirmApplyCheck = new QCheckBox(tr("Ask before applying pending changes"), prefs);
-    form->addRow(tr("Safety"), m_confirmApplyCheck);
+    prefs->addSetting(
+        tr("Safety"), m_confirmApplyCheck,
+        [this] { return confirmBeforeApply() != kDefaultConfirmApply; }, onOff(kDefaultConfirmApply),
+        [this] { m_confirmApplyCheck->setChecked(kDefaultConfirmApply); });
 
     m_linkedOptimizeCheck =
         new QCheckBox(tr("Keep linked settings optimized (adjust related fields while editing)"),
@@ -52,12 +67,18 @@ SettingsWidget::SettingsWidget(QWidget *parent) : QWidget(parent) {
     m_linkedOptimizeCheck->setToolTip(
         tr("When enabled, editing ZRAM, sysctl, or swapfile fields updates related "
            "recommended settings. Invalid values are replaced with safe recommendations."));
-    form->addRow(tr("Linked optimize"), m_linkedOptimizeCheck);
+    prefs->addSetting(
+        tr("Linked optimize"), m_linkedOptimizeCheck,
+        [this] { return linkedOptimize() != kDefaultLinkedOptimize; }, onOff(kDefaultLinkedOptimize),
+        [this] { m_linkedOptimizeCheck->setChecked(kDefaultLinkedOptimize); });
 
     m_pruneKeepSpin = new QSpinBox(prefs);
     m_pruneKeepSpin->setRange(1, 1000);
-    m_pruneKeepSpin->setValue(50);
-    form->addRow(tr("Default prune keep"), m_pruneKeepSpin);
+    m_pruneKeepSpin->setValue(kDefaultPruneKeep);
+    prefs->addSetting(
+        tr("Default prune keep"), m_pruneKeepSpin,
+        [this] { return pruneKeepDefault() != kDefaultPruneKeep; }, QString::number(kDefaultPruneKeep),
+        [this] { m_pruneKeepSpin->setValue(kDefaultPruneKeep); });
 
     layout->addWidget(prefs);
 
@@ -91,17 +112,19 @@ SettingsWidget::SettingsWidget(QWidget *parent) : QWidget(parent) {
 
 void SettingsWidget::loadSettings() {
     QSettings settings(QString::fromUtf8(kSettingsOrg), QString::fromUtf8(kSettingsApp));
-    const int ms = settings.value(QString::fromUtf8(kKeyRefreshMs), 5000).toInt();
+    const int ms = settings.value(QString::fromUtf8(kKeyRefreshMs), kDefaultRefreshMs).toInt();
     int index = m_intervalCombo->findData(ms);
     if (index < 0) {
-        index = m_intervalCombo->findData(5000);
+        index = m_intervalCombo->findData(kDefaultRefreshMs);
     }
     m_intervalCombo->setCurrentIndex(index >= 0 ? index : 2);
     m_confirmApplyCheck->setChecked(
-        settings.value(QString::fromUtf8(kKeyConfirmApply), true).toBool());
+        settings.value(QString::fromUtf8(kKeyConfirmApply), kDefaultConfirmApply).toBool());
     m_linkedOptimizeCheck->setChecked(
-        settings.value(QString::fromUtf8(kKeyLinkedOptimize), true).toBool());
-    m_pruneKeepSpin->setValue(settings.value(QString::fromUtf8(kKeyPruneKeep), 50).toInt());
+        settings.value(QString::fromUtf8(kKeyLinkedOptimize), kDefaultLinkedOptimize).toBool());
+    m_pruneKeepSpin->setValue(
+        settings.value(QString::fromUtf8(kKeyPruneKeep), kDefaultPruneKeep).toInt());
+    m_prefs->refresh();
 }
 
 void SettingsWidget::saveSettings() {
@@ -110,6 +133,7 @@ void SettingsWidget::saveSettings() {
     settings.setValue(QString::fromUtf8(kKeyConfirmApply), confirmBeforeApply());
     settings.setValue(QString::fromUtf8(kKeyLinkedOptimize), linkedOptimize());
     settings.setValue(QString::fromUtf8(kKeyPruneKeep), pruneKeepDefault());
+    m_prefs->refresh();
 }
 
 int SettingsWidget::refreshIntervalMs() const {

@@ -3,6 +3,7 @@
 
 #include <QWidget>
 
+class ChangedForm;
 class QCheckBox;
 class QComboBox;
 class QLabel;
@@ -37,6 +38,7 @@ private:
     void loadSettings();
     void saveSettings();
 
+    ChangedForm *m_prefs;
     QComboBox *m_intervalCombo;
     QCheckBox *m_confirmApplyCheck;
     QCheckBox *m_linkedOptimizeCheck;

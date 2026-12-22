@@ -68,6 +68,10 @@ QColor UqTheme::color(const QString &token) const {
     return m_colors.value(token, QColor(Qt::gray));
 }
 
+bool UqTheme::highlightChanged() const {
+    return m_applied.value(QStringLiteral("highlightChanged"), true).toBool();
+}
+
 UqTheme::UqTheme(QApplication *app) : QObject(app), m_app(app) {
     m_defaultStyle = app->style()->objectName();
     m_defaultFont = app->font();

@@ -1,4 +1,4 @@
-// uq-theme 1.2.0 (see uqtheme.h)
+// uq-theme 1.3.0 (see uqtheme.h)
 #include "uqtheme.h"
 
 #include <QDir>
@@ -76,6 +76,7 @@ QVariantMap parse(const QByteArray &text)
                      {QStringLiteral("base"), ms("base", 140)},
                      {QStringLiteral("slow"), ms("slow", 220)},
                      {QStringLiteral("reduce"), reduce}}},
+        {QStringLiteral("highlightChanged"), v.value(QStringLiteral("highlight_changed")).toBool(true)},
     };
 }
 

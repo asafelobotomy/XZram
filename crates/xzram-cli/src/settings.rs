@@ -83,7 +83,8 @@ impl Key {
             Self::Swappiness => Some((0, 200)),
             Self::PageCluster => Some((0, 8)),
             Self::VfsCachePressure => Some((1, 1000)),
-            Self::WatermarkScaleFactor | Self::WatermarkBoostFactor => Some((0, 10000)),
+            Self::WatermarkScaleFactor => Some((0, 10000)),
+            Self::WatermarkBoostFactor => Some((0, 15000)),
         }
     }
 
