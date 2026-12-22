@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Changed settings stand out.** In XZram and on its page in uQ Settings, a setting that isn't at its default is tinted, and a button beside it says what the default is and puts it back.
 - **Memory boost goes up to 15000,** the kernel's own value for `vm.watermark_boost_factor`, which XZram refused to set before.
+- Every problem this app can report has a way out in uQ's Settings › Problems: a button that fixes it, a page to open or a command to copy. A crash record can be read only by you.
 
 ## [0.7.14] - 2026-12-21
 
