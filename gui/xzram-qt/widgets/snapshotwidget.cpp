@@ -46,6 +46,7 @@ void SnapshotWidget::setupUi() {
     auto *createRow = new QHBoxLayout();
     m_labelEdit = new QLineEdit(this);
     m_labelEdit->setPlaceholderText(tr("Optional label"));
+    m_labelEdit->setAccessibleName(tr("Snapshot label"));
     m_createButton = new QPushButton(tr("Create snapshot"), this);
     m_createButton->setToolTip(
         tr("Save a copy of the current swap configuration you can restore later."));
@@ -71,6 +72,7 @@ void SnapshotWidget::setupUi() {
     m_pruneKeepSpin->setRange(1, 1000);
     m_pruneKeepSpin->setValue(50);
     m_pruneKeepSpin->setPrefix(tr("Keep "));
+    m_pruneKeepSpin->setAccessibleName(tr("Snapshots to keep"));
     m_pruneButton = new QPushButton(tr("Delete older snapshots"), this);
     m_pruneButton->setToolTip(
         tr("Keep the newest snapshots (count on the left) and delete the rest."));
