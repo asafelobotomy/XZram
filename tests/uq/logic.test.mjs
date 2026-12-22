@@ -295,3 +295,14 @@ test("what a finished change says", () => {
   assert.equal(L.doneText("zram-size", "ram"), "Compressed memory size changed.");
   assert.equal(L.doneText("swappiness", "100"), "Swappiness set to 100.");
 });
+
+test("changedRows: the kernel's and XZram's own defaults aren't marked, the rest is", () => {
+  const read = (zram, tuning) => L.changedRows({ zram: { configured: true, size: "min(ram / 2, 4096)", algorithm: "zstd", priority: 100, ...zram }, tuning: { swappiness: 60, "page-cluster": 3, "vfs-cache-pressure": 100, "watermark-scale-factor": 10, "watermark-boost-factor": 15000, ...tuning } });
+  assert.deepEqual(plain(read({}, {})), {});
+  assert.deepEqual(plain(read({ size: "", algorithm: "", priority: null }, {})), {}, "nothing written down is the default");
+  assert.deepEqual(plain(read({ size: "ram", algorithm: "lz4" }, { swappiness: 180, "page-cluster": 0, "vfs-cache-pressure": null })), { "zram-size": "Half of memory, up to 4 GiB", "zram-algorithm": "zstd", swappiness: "60", "page-cluster": "3" });
+  assert.deepEqual(plain(read({ configured: false, size: "ram" }, {})), {});
+  assert.deepEqual(plain(L.changedRows(null)), {});
+  const rust = readFileSync(new URL("../../crates/xzram/src/config.rs", import.meta.url), "utf8");
+  assert.ok(rust.includes(`DEFAULT_ZRAM_SIZE: &str = "${L.ZRAM_DEFAULTS["zram-size"].value}"`));
+});

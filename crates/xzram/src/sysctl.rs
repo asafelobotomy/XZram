@@ -138,7 +138,8 @@ pub fn validate_sysctl_values(values: &SysctlValues) -> Result<()> {
             "vm.watermark_boost_factor",
             values.watermark_boost_factor.map(u64::from),
             0,
-            10000,
+            // the kernel's own default
+            15000,
         ),
         (
             "vm.watermark_scale_factor",
@@ -287,7 +288,7 @@ mod tests {
         assert!(
             validate_sysctl_values(&SysctlValues {
                 swappiness: Some(200),
-                watermark_boost_factor: Some(10000),
+                watermark_boost_factor: Some(15000),
                 watermark_scale_factor: Some(0),
                 page_cluster: Some(8),
                 ..Default::default()
@@ -313,7 +314,7 @@ mod tests {
         assert!(
             validate_sysctl_values(&SysctlValues {
                 swappiness: None,
-                watermark_boost_factor: Some(10001),
+                watermark_boost_factor: Some(15001),
                 watermark_scale_factor: None,
                 page_cluster: None,
                 ..Default::default()

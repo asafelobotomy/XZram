@@ -260,6 +260,18 @@ SettingsPage {
             () => page.stream(key, "set-zram", args, Plans.doneText(key, value), after), after);
     }
 
+    /// The rows that aren't at their default: Settings marks them and puts one back.
+    readonly property var changedSettings: Logic.changedRows(page.config)
+
+    /// Shows what it will do and asks first, like any other change.
+    function resetSetting(key) {
+        const tuning = Logic.tuningDef(key);
+        if (tuning)
+            page.changeTuning(key, String(tuning.kernel));
+        else if (Logic.ZRAM_DEFAULTS[key])
+            page.changeZram(key, String(Logic.ZRAM_DEFAULTS[key].value));
+    }
+
     function changeTuning(key, value, after) {
         const why = Logic.checkTuning(key, value);
         if (why !== "") {

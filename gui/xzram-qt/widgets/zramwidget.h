@@ -10,6 +10,8 @@ class QLineEdit;
 class QPushButton;
 class QSpinBox;
 
+class ChangedForm;
+
 class ZramWidget : public QWidget {
     Q_OBJECT
 
@@ -46,6 +48,7 @@ private:
 
     QLabel *m_statsLabel;
     QLabel *m_mismatchWarning;
+    ChangedForm *m_config;
     QLineEdit *m_deviceEdit;
     QLineEdit *m_sizeEdit;
     QLineEdit *m_residentLimitEdit;

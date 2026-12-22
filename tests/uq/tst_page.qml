@@ -315,6 +315,20 @@ Item {
             page.workingKey = "";
         }
 
+        function test_changed_settings_are_listed_and_go_back() {
+            const page = load();
+            const next = JSON.parse(JSON.stringify(root.configDoc));
+            next.tuning.swappiness = 150;
+            next.zram = Object.assign({}, next.zram, { configured: true, priority: 5 });
+            fake.commands = Object.assign({}, fake.commands, { "config": { code: 0, output: next } });
+            fake.change("config");
+            tryVerify(() => page.changedSettings.swappiness === "60");
+            compare(page.changedSettings["zram-priority"], "100");
+            page.resetSetting("swappiness");
+            tryVerify(() => root.runs("set-tuning").length === 1);
+            compare(root.runs("set-tuning")[0][2], ["swappiness", "60"]);
+        }
+
         function test_a_change_re_reads_what_it_moved() {
             const page = load();
             const before = root.runs("status").length;

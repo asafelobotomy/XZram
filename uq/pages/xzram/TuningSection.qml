@@ -26,6 +26,8 @@ ColumnLayout {
         ColumnLayout {
             id: item
             required property var modelData
+            /// The name uQ knows the row by when it marks a changed setting.
+            readonly property string changedKey: item.modelData.key
             readonly property var current: section.tuning[item.modelData.key]
             spacing: 2
             Layout.fillWidth: true

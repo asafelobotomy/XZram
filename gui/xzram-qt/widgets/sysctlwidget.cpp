@@ -1,4 +1,5 @@
 #include "sysctlwidget.h"
+#include "changedform.h"
 #include "uqtheme.h"
 
 #include "jsonloader.h"
@@ -17,6 +18,12 @@
 
 namespace {
 constexpr int kUnsetSentinel = -1;
+
+// The kernel's own values, in use while nothing sets others.
+constexpr int kKernelSwappiness = 60;
+constexpr int kKernelBoost = 15000;
+constexpr int kKernelScale = 10;
+constexpr int kKernelPageCluster = 3;
 }
 
 SysctlWidget::SysctlWidget(QWidget *parent) : QWidget(parent) {
@@ -30,33 +37,44 @@ SysctlWidget::SysctlWidget(QWidget *parent) : QWidget(parent) {
     UqTheme::setRole(intro, "muted");
     layout->addWidget(intro);
 
-    auto *group = new QGroupBox(tr("VM tuning"), this);
-    auto *form = new QFormLayout(group);
+    auto *group = m_group = new ChangedForm(tr("VM tuning"), this);
+    // A value that differs from the kernel's own is marked; putting it back edits the form only,
+    // and leaves the related fields as they are.
+    const auto add = [this](const QString &name, QSpinBox *spin, int standard) {
+        m_group->addSetting(
+            name, spin,
+            [spin, standard] { return spin->value() != kUnsetSentinel && spin->value() != standard; },
+            QString::number(standard), [this, spin, standard] {
+                m_linkedOptimizeBlocked = true;
+                spin->setValue(standard);
+                m_linkedOptimizeBlocked = false;
+            });
+    };
 
     m_swappinessSpin = new QSpinBox(group);
     m_swappinessSpin->setRange(kUnsetSentinel, 200);
     m_swappinessSpin->setSpecialValueText(tr("not set"));
     m_swappinessSpin->setToolTip(
         tr("Higher values swap more aggressively. ZRAM setups often use 180."));
-    form->addRow(tr("vm.swappiness"), m_swappinessSpin);
+    add(tr("vm.swappiness"), m_swappinessSpin, kKernelSwappiness);
 
     m_boostSpin = new QSpinBox(group);
-    m_boostSpin->setRange(kUnsetSentinel, 10000);
+    m_boostSpin->setRange(kUnsetSentinel, 15000);
     m_boostSpin->setSpecialValueText(tr("not set"));
     m_boostSpin->setToolTip(tr("Boosts reclaim when memory is low."));
-    form->addRow(tr("vm.watermark_boost_factor"), m_boostSpin);
+    add(tr("vm.watermark_boost_factor"), m_boostSpin, kKernelBoost);
 
     m_scaleSpin = new QSpinBox(group);
     m_scaleSpin->setRange(kUnsetSentinel, 10000);
     m_scaleSpin->setSpecialValueText(tr("not set"));
     m_scaleSpin->setToolTip(tr("Scales per-zone watermarks under memory pressure."));
-    form->addRow(tr("vm.watermark_scale_factor"), m_scaleSpin);
+    add(tr("vm.watermark_scale_factor"), m_scaleSpin, kKernelScale);
 
     m_pageClusterSpin = new QSpinBox(group);
     m_pageClusterSpin->setRange(kUnsetSentinel, 8);
     m_pageClusterSpin->setSpecialValueText(tr("not set"));
     m_pageClusterSpin->setToolTip(tr("0 is recommended for zram (4K swap-in pages)."));
-    form->addRow(tr("vm.page-cluster"), m_pageClusterSpin);
+    add(tr("vm.page-cluster"), m_pageClusterSpin, kKernelPageCluster);
 
     layout->addWidget(group);
 
@@ -126,6 +144,7 @@ bool SysctlWidget::formDirty() const {
 }
 
 void SysctlWidget::updateActionEnabled() {
+    m_group->refresh();
     const bool dirty = formDirty();
     m_stageButton->setEnabled(dirty);
     const bool alreadyDefaults = m_swappinessSpin->value() == 180 && m_boostSpin->value() == 0

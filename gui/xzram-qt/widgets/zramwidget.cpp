@@ -1,4 +1,5 @@
 #include "zramwidget.h"
+#include "changedform.h"
 #include "uqtheme.h"
 
 #include "formatutils.h"
@@ -18,6 +19,13 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+namespace {
+// What systemd-zram-generator starts a device with where its config sets nothing.
+constexpr auto kDefaultSize = "min(ram / 2, 4096)";
+constexpr auto kDefaultAlgorithm = "zstd";
+constexpr int kDefaultPriority = 100;
+} // namespace
 
 ZramWidget::ZramWidget(QWidget *parent) : QWidget(parent) {
     auto *layout = new QVBoxLayout(this);
@@ -43,8 +51,16 @@ ZramWidget::ZramWidget(QWidget *parent) : QWidget(parent) {
     m_mismatchWarning->hide();
     layout->addWidget(m_mismatchWarning);
 
-    auto *configGroup = new QGroupBox(tr("Configuration"), this);
-    auto *form = new QFormLayout(configGroup);
+    auto *configGroup = m_config = new ChangedForm(tr("Configuration"), this);
+    QFormLayout *form = m_config->form();
+    // Putting a default back edits the form only, and leaves the related fields as they are.
+    const auto unlinked = [this](auto set) {
+        return [this, set] {
+            m_linkedOptimizeBlocked = true;
+            set();
+            m_linkedOptimizeBlocked = false;
+        };
+    };
 
     m_deviceEdit = new QLineEdit(configGroup);
     m_deviceEdit->setReadOnly(true);
@@ -53,7 +69,14 @@ ZramWidget::ZramWidget(QWidget *parent) : QWidget(parent) {
     m_sizeEdit = new QLineEdit(configGroup);
     m_sizeEdit->setToolTip(
         tr("systemd-zram-generator size expression, e.g. min(ram / 2, 4096)"));
-    form->addRow(tr("Size formula"), m_sizeEdit);
+    m_config->addSetting(
+        tr("Size formula"), m_sizeEdit,
+        [this] {
+            const QString size = m_sizeEdit->text().trimmed();
+            return !size.isEmpty() && size != QLatin1String(kDefaultSize);
+        },
+        QLatin1String(kDefaultSize),
+        unlinked([this] { m_sizeEdit->setText(QLatin1String(kDefaultSize)); }));
 
     m_residentLimitEdit = new QLineEdit(configGroup);
     m_residentLimitEdit->setPlaceholderText(tr("optional, e.g. ram / 2"));
@@ -67,12 +90,20 @@ ZramWidget::ZramWidget(QWidget *parent) : QWidget(parent) {
     m_algoCombo->addItems({QStringLiteral("zstd"), QStringLiteral("lz4"), QStringLiteral("lzo"),
                            QStringLiteral("lzo-rle"), QStringLiteral("deflate"),
                            QStringLiteral("842"), QStringLiteral("lz4hc")});
-    form->addRow(tr("Algorithm"), m_algoCombo);
+    m_config->addSetting(
+        tr("Algorithm"), m_algoCombo,
+        [this] { return m_algoCombo->currentText() != QLatin1String(kDefaultAlgorithm); },
+        QLatin1String(kDefaultAlgorithm),
+        unlinked([this] { m_algoCombo->setCurrentText(QLatin1String(kDefaultAlgorithm)); }));
 
     m_prioritySpin = new QSpinBox(configGroup);
     m_prioritySpin->setRange(0, 32767);
-    m_prioritySpin->setValue(100);
-    form->addRow(tr("Swap priority"), m_prioritySpin);
+    m_prioritySpin->setValue(kDefaultPriority);
+    m_config->addSetting(
+        tr("Swap priority"), m_prioritySpin,
+        [this] { return m_prioritySpin->value() != kDefaultPriority; },
+        QString::number(kDefaultPriority),
+        unlinked([this] { m_prioritySpin->setValue(kDefaultPriority); }));
 
     layout->addWidget(configGroup);
 
@@ -163,10 +194,10 @@ void ZramWidget::setZramConfigJson(const QString &json) {
 void ZramWidget::updateConfigForm(const QJsonValue &config, bool resetBaseline) {
     if (config.isNull()) {
         m_deviceEdit->setText(QStringLiteral("zram0"));
-        m_sizeEdit->setText(QStringLiteral("min(ram / 2, 4096)"));
+        m_sizeEdit->setText(QLatin1String(kDefaultSize));
         m_residentLimitEdit->clear();
-        m_algoCombo->setCurrentText(QStringLiteral("zstd"));
-        m_prioritySpin->setValue(100);
+        m_algoCombo->setCurrentText(QLatin1String(kDefaultAlgorithm));
+        m_prioritySpin->setValue(kDefaultPriority);
         if (resetBaseline) {
             captureBaseline();
         }
@@ -221,6 +252,7 @@ bool ZramWidget::formDirty() const {
 }
 
 void ZramWidget::updateActionEnabled() {
+    m_config->refresh();
     m_stageButton->setEnabled(formDirty());
     m_disableButton->setEnabled(m_hasActiveZram);
 }

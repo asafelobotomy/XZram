@@ -7,6 +7,8 @@
 class QPushButton;
 class QSpinBox;
 
+class ChangedForm;
+
 class SysctlWidget : public QWidget {
     Q_OBJECT
 
@@ -34,6 +36,7 @@ private:
     void captureBaseline();
     bool formDirty() const;
 
+    ChangedForm *m_group;
     QSpinBox *m_swappinessSpin;
     QSpinBox *m_boostSpin;
     QSpinBox *m_scaleSpin;

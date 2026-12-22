@@ -37,6 +37,9 @@ public:
     // painting that cannot go through the stylesheet.
     QColor color(const QString &token) const;
 
+    // uQ's switch for marking settings that aren't at their default, in every app; on without uQ.
+    bool highlightChanged() const;
+
     // Pure helpers, public for tests.
     static QString tokensPath();
     static QString buildStyleSheet(const QColor &bg, const QColor &surface, const QColor &text,

@@ -29,6 +29,7 @@ set(SOURCES
     widgets/recommendeddefaultsscale.cpp
     widgets/snapshotwidget.cpp
     widgets/settingswidget.cpp
+    widgets/changedform.cpp
 )
 
 set(HEADERS
@@ -54,6 +55,7 @@ set(HEADERS
     widgets/recommendeddefaultsscale.h
     widgets/snapshotwidget.h
     widgets/settingswidget.h
+    widgets/changedform.h
 )
 
 add_executable(xzram-qt ${SOURCES} ${HEADERS})

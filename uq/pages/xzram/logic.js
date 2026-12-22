@@ -37,17 +37,18 @@ var ALGORITHM_HELP = {
     "842": "Made for IBM hardware."
 };
 
-/// The kernel settings on the Tuning tab: key, wording, range and the usual choice.
+/// The kernel settings on the Tuning tab: key, wording, range, the usual choice and what the
+/// kernel starts with.
 var TUNING = [
-    { key: "swappiness", label: "Swappiness", min: 0, max: 200, usual: 60,
+    { key: "swappiness", label: "Swappiness", min: 0, max: 200, usual: 60, kernel: 60,
       help: "Higher values move memory to swap sooner. 60 is the usual choice; with compressed memory, higher works well." },
-    { key: "page-cluster", label: "Swap read-ahead", min: 0, max: 8, usual: 0,
+    { key: "page-cluster", label: "Swap read-ahead", min: 0, max: 8, usual: 0, kernel: 3,
       help: "How many pages are read back from swap at once, as a power of two. 0 suits compressed memory." },
-    { key: "vfs-cache-pressure", label: "File cache pressure", min: 1, max: 1000, usual: 100,
+    { key: "vfs-cache-pressure", label: "File cache pressure", min: 1, max: 1000, usual: 100, kernel: 100,
       help: "How eagerly the file-name caches are given back. 100 is the kernel's default." },
-    { key: "watermark-scale-factor", label: "Free memory headroom", min: 0, max: 10000, usual: 125,
+    { key: "watermark-scale-factor", label: "Free memory headroom", min: 0, max: 10000, usual: 125, kernel: 10,
       help: "How much memory the kernel keeps free, in tenths of a percent. Larger values leave more room before it stalls." },
-    { key: "watermark-boost-factor", label: "Memory boost", min: 0, max: 10000, usual: 0,
+    { key: "watermark-boost-factor", label: "Memory boost", min: 0, max: 15000, usual: 0, kernel: 15000,
       help: "How hard the kernel reclaims after fragmentation. 0 turns it off." }
 ];
 
@@ -443,4 +444,28 @@ function argsProblem(command, args) {
             return "That value isn't one XZram accepts.";
     }
     return "";
+}
+
+/// What compressed memory is set up with (`default_zram_config` in crates/xzram).
+var ZRAM_DEFAULTS = {
+    "zram-size": { of: "size", value: "min(ram / 2, 4096)", words: "Half of memory, up to 4 GiB" },
+    "zram-algorithm": { of: "algorithm", value: "zstd", words: "zstd" },
+    "zram-priority": { of: "priority", value: 100, words: "100" }
+};
+
+/// The rows that aren't at their default, {row: the default in words}, from parseConfig's answer:
+/// Settings marks them. A kernel setting's default is the kernel's own.
+function changedRows(config) {
+    if (!config || !config.tuning)
+        return {};
+    var rows = TUNING.map(function (t) {
+        var now = config.tuning[t.key];
+        return { id: t.key, value: now === null ? undefined : now, "default": t.kernel };
+    });
+    for (var key in config.zram && config.zram.configured ? ZRAM_DEFAULTS : {}) {
+        var d = ZRAM_DEFAULTS[key], v = config.zram[d.of];
+        // Nothing written down is the default.
+        rows.push({ id: key, value: v === null || v === "" ? undefined : squash(String(v)), "default": squash(String(d.value)), words: d.words });
+    }
+    return UqPage.changedSettings(rows);
 }
