@@ -20,6 +20,9 @@
   <project_license>GPL-3.0-or-later</project_license>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.14" date="2026-12-21">
+      <description><p>XZram no longer asks for the current numbers while its window is minimised or on another workspace.</p></description>
+    </release>
     <release version="0.7.13" date="2026-12-11">
       <description><p>An icon on every setting row in its uQ Settings page, and the page laid out like uQ's own.</p></description>
     </release>

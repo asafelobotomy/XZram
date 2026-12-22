@@ -13,6 +13,7 @@
 
 #include <QLabel>
 #include <QTabWidget>
+#include <QWindow>
 
 namespace {
 
@@ -41,6 +42,11 @@ void MainWindow::refreshAll() {
 void MainWindow::refreshLive() {
     // Skip this tick if the previous refresh is still in flight.
     if (m_refresher->isRunning()) {
+        return;
+    }
+    // Nobody can see the numbers while the window is minimised or on another workspace. The first
+    // tick after it is back brings them up to date.
+    if (isMinimized() || !windowHandle() || !windowHandle()->isExposed()) {
         return;
     }
     requestRefresh(false);
