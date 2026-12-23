@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.18] - 2026-12-23
+
+- Screen readers say what every field is on XZram's page in uQ Settings.
+
 ## [0.7.17] - 2026-12-22
 
 - Screen readers say what each number and text field is. They read only the value before.
