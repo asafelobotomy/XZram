@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.19] - 2026-12-26
+
+- Updated libraries: zbus 6.7.0, tokio 1.54.2, tracing 0.1.45 and tracing-subscriber 0.3.24.
+
 ## [0.7.18] - 2026-12-23
 
 - Screen readers say what every field is on XZram's page in uQ Settings.
