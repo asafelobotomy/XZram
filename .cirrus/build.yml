@@ -1,9 +1,8 @@
 # Checks for a CirrusUX server that keeps this repository (CirrusUX docs/BUILDS.md).
 # Written from .github/workflows/ci.yml: each job there is a step here, run one
 # after another. Steps marked root install packages, so the server needs BUILD_ROOT=yes.
-#
-# Left out, because a build step can't do it or it has no counterpart:
-#  - distro-matrix: runs docker, which a build step can't do; left out (run it by hand or keep it on GitHub)
+# Steps marked privileged have the whole machine. They run only if the server's owner adds this
+# repository to BUILD_PRIVILEGED in helper.env; read docs/BUILDS.md before doing that.
 timeout: 60m   # the jobs' own limits add up to more; raise BUILD_MAX_MINUTES on the server to go higher
 cache: true
 git: true
@@ -48,6 +47,32 @@ steps:
       - cargo clippy --all-targets --locked -- -D warnings
       - scripts/check-uq-native.sh
       - ./scripts/check-loc.sh
+  # Distro smoke test (arch)
+  - name: distro-matrix-arch
+    image: rust:1
+    # runs docker
+    privileged: true
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_HOME: /cache/cargo
+      RUSTUP_HOME: /usr/local/rustup
+    commands:
+      - export PATH="/usr/local/cargo/bin:$CARGO_HOME/bin:$PATH"
+      - |
+        # A Docker of its own, since the server's is never handed to a step
+        apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends docker.io
+        dockerd >/tmp/dockerd.log 2>&1 &
+        for i in $(seq 30); do docker info >/dev/null 2>&1 && break; sleep 1; done
+      - |
+        # Smoke test in container
+        docker run --rm \
+          -v "$PWD:/src:ro" \
+          -v "$PWD/scripts/ci-distro-smoke.sh:/ci-distro-smoke.sh:ro" \
+          -e CARGO_HOME=/tmp/cargo-home \
+          -e CARGO_TARGET_DIR=/tmp/xzram-target \
+          -e RUSTUP_HOME=/tmp/rustup-home \
+          "archlinux:latest" \
+          bash /ci-distro-smoke.sh "arch"
   # Build Qt GUI (headless)
   - name: qt-gui
     image: ubuntu:24.04
