@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.20] - 2026-12-29
+
 - A malformed message from another program can no longer cut XZram off from D-Bus (zbus 6.9.0, RUSTSEC-2026-0724).
 
 ## [0.7.19] - 2026-12-26
